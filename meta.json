@@ -1,0 +1,394 @@
+{
+  "name": "design-taste",
+  "version": "6.0.0",
+  "display_name": {
+    "zh": "设计审美",
+    "en": "Design Taste"
+  },
+  "description": {
+    "zh": "内嵌设计规范知识库：taste-skill、impeccable、hallmark、Material Design 3（含 Compose 实现）、Apple HIG、web-interface-guidelines、ux-ui-agent-skills、designer-skills、awesome-design-skills（44 种审美风格）、emilkowalski/skills、fullstack-web-ui-skills、PDF/印刷排版、UX 写作与中文排版、邮件设计、演示文稿、意图映射表（用户口语 → 设计问题）、**134 个真实品牌的设计系统**（含真实色板与布局规格）、以及上游 references 原始文档。按 scene(native/web/pdf/email/slides/any) × role(design/audit) 分类，共 187 篇、17 个来源，供 AI 按场景按需读取。配色有 5 个工具：build_palette（写任何界面配色之前先调，给 seed 或 mood 一次返回整套已校验色板+CSS+Tailwind，生成器不是检查器）、generate_brand_theme（品牌色按 OKLCH 收敛 + WCAG/APCA 双卡校验）、check_contrast（对比度逐角色判定）、search_brands / read_brand_design（检索 134 品牌真实规格）。注意：recommend_for_task 的语义检索会调用本机 127.0.0.1:7871 代理取 embedding；代理不可用时自动降级为纯关键词检索（BM25），此时结果里没有 cos 字段。",
+    "en": "Design reference knowledge base: taste-skill, impeccable, hallmark, Material Design 3 (incl. Compose), Apple HIG, web-interface-guidelines, ux-ui-agent-skills, designer-skills, 44 aesthetic styles, emilkowalski motion craft, PDF/print layout, UX writing and CJK typography, email design, slide decks, an intent map, and 134 real brand design systems with real palettes and layout specs, plus upstream reference docs. Classified by scene x role: 187 docs from 17 sources. Five colour tools: build_palette (call BEFORE writing any colors), generate_brand_theme (OKLCH clamping + WCAG/APCA checks), check_contrast, search_brands, read_brand_design. Semantic ranking calls a local proxy at 127.0.0.1:7871 for embeddings; if unavailable it silently degrades to keyword-only (BM25) and cos scores are absent."
+  },
+  "category": "Design",
+  "enabledByDefault": false,
+  "tools": [
+    {
+      "name": "usage_advice",
+      "description": {
+        "zh": "设计审美工具包使用建议（给 AI）：\n\n【先选场景，再选任务】本包文档按两个维度分类：\n  scene: native（Android/iOS 原生界面）/ web（网页、落地页）/ pdf（PDF、印刷文档、报告、白皮书、简历、宣传册、海报）/ email（营销邮件、欢迎序列、事务邮件）/ slides（演示文稿、答辩 PPT、学术报告）/ any（跨平台）\n  role:  design（生成、美化、改造）/ audit（审查、挑毛病、合规检查）\n\n【路由规则】\n- 原生界面（Android/iOS/Compose/Flutter/原生控件）→ 先读 md3/design-system-summary（这是 Android 官方设计规范，才是“对口审美”）。\n- 网页/落地页 → hallmark 与 taste 两个体系（都主打反 AI 味）；合规与无障碍走 webguidelines。\n- PDF/印刷（报告、白皮书、简历、宣传册、手册、A4 文档）→ 先读 pdf/print-basics（页边距/字号/行距/CSS 基线），再按需读 pdf/pdf-design-skill 或 pdf/pdf-luxe。\n  · pdf-design-skill：169 条模板已内嵌，直接调 search_pdf_templates(query, limit, category)，无需外部脚本。返回每条模板的 Layout Spec / Typography / Color Palette / ReportLab Notes，照着抄版式与配色即可。实际 12 类，没有 Invoice 类；Other 45 / Presentation 35 / Report 19 / One-Pager 17 / Brochure 13 / Proposal 11 / Cover Design 10 / Ebook-Workbook 9 / Catalog 3 / Magazine 3 / Resume-CV 2 / Whitepaper 2。\n  · pdf-luxe：奢华风做法。src/pdf/_pdfluxe/skills/pdf-luxe/template.html（5,966B）可直接改内容后用 WeasyPrint 或 ai_pdf 渲染；render.py 需额外装 playwright + Chromium，没装就走 HTML 路线。\n- 海报/单页 → pdf/poster-layout-engine（flow 布局与防溢出）+ pdf/poster-qa（交付前检查）。\n- 界面文案/微文案（按钮、报错、空状态、引导）→ 先读 uxwriting/skill（写法规程），自查读 uxwriting/banned-patterns（14 条 AI 味套路）。\n- 邮件（营销邮件、欢迎序列、事务通知）→ email/skill（布局模式、标题公式、移动优化）。\n- 演示文稿/PPT（答辩、汇报、学术会议）→ 先读 slides/skill（整体规范），组织内容读 slides/content-guidelines，选版式读 slides/slide-patterns。\n- 跨平台通用流程（评审方法、打磨、字体/布局/动效专项）→ impeccable。\n\n【配色（最常用）】\n- **写任何界面配色之前，第一个调 build_palette(seed=\"#hex\") 或 build_palette(mood=\"SaaS 后台 专业\")**：生成器，一次返回背景/卡片/三级文字/三级线条/主色四种用法的整套已校验色板（每个带 WCAG+APCA 实测）+ 可粘贴 CSS + Tailwind 色表。先拿成品再改，绝不自己编 hex，也不要先写颜色再回头验。\n- 用户给了品牌色 / logo 主色 → 调 generate_brand_theme(brand=\"#hex\", family=\"magazine|swiss\")。它按 OKLCH 把颜色收进风格允许的明度彩度区间，算出文字三级、线条三级、强调色四种用法，并用 WCAG + APCA 双卡校验。**不要直接把原 hex 写进页面**——高饱和品牌色直接铺开会刺眼且对比度不够。杂志风会把彩度压到 0.12 以内（#FF2442 → #b75a59），瑞士风保留鲜艳度。\n- 配色拿不准 → check_contrast(fg, bg) 先跑，它同时给 WCAG 比值和 APCA Lc，并按正文/次要/辅助/色块文字/大字五个角色分别判定能不能用。别靠感觉判断「这个灰够不够深」。\n- 要一套现成的主题 → **先调 `get_theme()` 看清单，再 `get_theme(\"ink-classic\")` 取完整 token + 实测对比度 + 可粘贴的 CSS**。不要读文档手抄色值。10 套 = 杂志风 6（墨水经典/靛蓝瓷/森林墨/牛皮纸/沙丘/午夜墨）+ 瑞士风 4（克莱因蓝/柠檬黄/柠檬绿/安全橙）。原理与 token 层级说明见 styles/guizang-tokens。\n\n【品牌参考】\n- 想「做一个像 X 那样的界面」→ 先 search_brands(\"关键词\") 找品牌，再 read_brand_design(brand) 取规格。134 个真实品牌，含色板（平均 21 个 token，带 OKLCH）、字体层级、布局间距、圆角刻度、Do/Don't。\n- 不传 section 只给概览 + 全色板 + 关键色对对比度；要某一节全文就传 section（如 \"Typography\"、\"Colors\"、\"Layout\"）。\n- 索引在 styles/brand-systems。**不要凭印象编品牌配色**，数据里有真实值。\n\n【中文排版】\n- 排版任何中文内容 → uxwriting/cjk-typography：14 条可执行规则（字号 17px、行长 36em、行高 1.75-1.95、两端对齐、避头尾、中西文间距、着重号代替伪斜体、字体栈顺序），每条带 clreq 依据。三条硬禁令：中文不用斜体、不用首字下沉、标题不做负字距。\n\n【动效】\n- 做任何动画前 → emil/motion-principles：4 种动效人格（俏皮/高级/企业/活力）、按元素类型的时长表、缓动选择（进场减速/出场加速）、三层结构（主/次/环境）、1-3 法则、stagger 预算、情绪到动效的映射、诊断表。四条硬规则：空间移动永不用 linear；重要状态变化不能只用 opacity；不设关键帧不跨屏 1/3；必须有第三层动效。\n- 要找现成组件或库 → styles/web-motion-resources：React Bits（221 动画组件）、Aceternity（184+ 区块）、Anime.js（时间轴/错位/路径/SVG 变形）、Uiverse（7,484 纯 CSS 元素）各适合什么、什么时候别用。\n\n【推荐动作】\n1. 调 recommend_for_task(scene, task) 拿到该场景该任务的推荐文档清单。\n2. 调 read_design_doc 只读其中一到三篇，不要一次性全读。\n3. 需要按关键词找内容时用 search_design_docs。\n4. 想看全量目录用 list_design_docs（可按 scene/role 过滤）。\n5. 配色第一入口 build_palette(seed/mood) 一次出成品；要现成主题用 get_theme，品牌色精调用 generate_brand_theme，验证用 check_contrast。不要凭感觉编色值。\n\n【审计（audit）分类速查】\n- 网页反 AI 味：hallmark/anti-patterns、hallmark/slop-test、taste/tells\n- 网页合规无障碍：webguidelines/guidelines、gate/a11y-audit（WCAG 2.2 AA→AAA）\n- 质量门禁：gate/gate（真实 N/N 结果，不通过即失败）、gate/design-qa、gate/design-review\n- 前端系统审计：gate/frontend-design-audit（可用性启发式）、designops/design-debt-audit\n- 通用 UX 评审：impeccable/critique、impeccable/audit、taste/critique、designops/design-critique\n- 原生界面审计：impeccable/audit.native（五维打分 P0-P3）、applehig/skill（HIG 审查）、applehig/code-audit\n  注意：impeccable 的 Assessment B（impeccable detect / 浏览器 overlay）只读 web 标记，官方明确 “no browser tooling or impeccable detect applies” 于原生平台；原生走 audit.native / applehig 的源码级审计，不要假装能跑 B。\n\n【审美风格（styles，44 种）】要指定视觉方向时读对应文档。常用：brutalism（粗野）、neobrutalism、bento（便当格）、claymorphism（黏土拟态）、glassmorphism（玻璃拟态）、neumorphism（新拟态）、minimal（极简）、clean、editorial（杂志）、warm-editorial（温暖编辑）、retro、vintage、mono（等宽）、spatial-glass（空间玻璃）、linear-dark（Linear 式深色）、ops-terminal（运维终端）、cyberpunk-hud（赛博朋克）、clean-enterprise（企业干净）、quiet-minimal（安静极简）、playful-creative（俏皮）、landing-page-anatomy（落地页结构）。\n【动效（emil，19 篇）】animate、animation-performance（性能）、choreograph（编排）、gestures（手势）、review-animations、improve-animations、find-animation-opportunities、animate-expo（RN）、break-ui（反套路布局）、emil-design-eng（设计工程师品味）。\n【Apple HIG（applehig，22 篇）】design-principles、layout、typography、color、dark-mode、motion、materials、controls、buttons、icons、images、text-fields、lists-and-tables、tab-bars、toolbars、modality、feedback、onboarding；审计走 accessibility、code-audit、cross-platform。\n\n【重要限制】\n- 本包只搬运原始 skill 的“文本知识层”（Markdown 规范）。\n- 上游运行时（taste 的 Node+Chrome、impeccable 的 Rust 引擎、hallmark 的 slop-test、plugin87 的 gate runner）在本环境不可用，不要假装能跑。\n- 各文档来源与许可证见包内 NOTICE。",
+        "en": "Design taste usage advice for the AI."
+      },
+      "parameters": [],
+      "advice": true
+    },
+    {
+      "name": "preflight",
+      "description": {
+        "zh": "开工前自检。传用户原话（如「这个页面太丑了」「帮我配个品牌色」「做个年度报告PDF」），返回该读哪几篇文档、该调哪几个工具、第一步做什么。拿不准流程时先调它，比你自己猜准。",
+        "en": "Pre-flight: map a user request to docs to read and tools to call."
+      },
+      "parameters": [
+        {
+          "name": "task",
+          "description": {
+            "zh": "用户原话或任务描述，如「太丑了」「配色刺眼」「做年度报告PDF」",
+            "en": "Raw user request"
+          },
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "scene",
+          "description": {
+            "zh": "场景：native / web / pdf / email / slides / any，默认 any",
+            "en": "Scene, default any"
+          },
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "list_design_docs",
+      "description": {
+        "zh": "两级目录。不传参数返回 17 个来源分组（每组篇数+场景+角色）；传 skill 返回该组全部文档。也可按 scene(native/web/pdf/email/slides/any) / role(design/audit) 过滤。不确定读哪篇时改用 preflight 或 search_design_docs。",
+        "en": "List bundled design reference docs, optionally filtered by scene (native/web/any) and role (design/audit)."
+      },
+      "parameters": [
+        {
+          "name": "skill",
+          "description": {
+            "zh": "来源分组，如 pdf / styles / emil / applehig / taste（第二层目录用）",
+            "en": "Skill group"
+          },
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "scene",
+          "description": {
+            "zh": "场景过滤：native / web / pdf / email / slides / any（可省略）",
+            "en": "Scene filter"
+          },
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "role",
+          "description": {
+            "zh": "角色过滤：design / audit（可省略）",
+            "en": "Role filter"
+          },
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "recommend_for_task",
+      "description": {
+        "zh": "【用户说丑/难看/怪/廉价/土/没质感/乱/杂时，第一个必须调它】按场景与任务推荐应读取的规范文档。scene 取 native/web/pdf/email/slides/any；task 填自由描述（如「太丑了」「页面太乱」「改版落地页」）。返回带 cos 分的排序清单。",
+        "en": "Recommend which reference docs to read for a given scene and task. scene: native/web/any; task: design/audit or free text."
+      },
+      "parameters": [
+        {
+          "name": "scene",
+          "description": {
+            "zh": "场景：native / web / any，默认 any",
+            "en": "Scene: native / web / any, default any"
+          },
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "task",
+          "description": {
+            "zh": "任务：design / audit 或自由描述",
+            "en": "Task: design / audit or free text"
+          },
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "read_design_doc",
+      "description": {
+        "zh": "读取指定规范文档的完整内容。优先用 id（如 md3/design-system-summary、hallmark/slop-test），也可传 skill + doc。只读需要的文档。",
+        "en": "Read the full content of a bundled design reference. Prefer id or pass skill + doc."
+      },
+      "parameters": [
+        {
+          "name": "id",
+          "description": {
+            "zh": "文档 ID，如 md3/design-system-summary、hallmark/slop-test",
+            "en": "Doc id"
+          },
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "skill",
+          "description": {
+            "zh": "来源：taste / impeccable / hallmark / md3 / webguidelines",
+            "en": "Source skill"
+          },
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "doc",
+          "description": {
+            "zh": "文档名，如 tells、slop-test",
+            "en": "Doc name"
+          },
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "search_design_docs",
+      "description": {
+        "zh": "在所有内嵌设计规范中按关键词搜索，返回命中片段。拿不准该读哪篇时用它。",
+        "en": "Keyword search across all bundled design references, returns excerpts."
+      },
+      "parameters": [
+        {
+          "name": "query",
+          "description": {
+            "zh": "搜索关键词（不区分大小写）",
+            "en": "Search keyword (case-insensitive)"
+          },
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "description": {
+            "zh": "最多返回条数，默认 20",
+            "en": "Max results, default 20"
+          },
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "search_pdf_templates",
+      "description": {
+        "zh": "检索 169 条真实 PDF/印刷模板模式库。按关键词返回模板的布局规格、字体层级、估算配色与 ReportLab 复现配方，直接照抄版式与配色。做报告、提案、发票、宣传册、电子书、简历、杂志、目录、白皮书、单页之前先查。数据已内嵌，无需外部脚本。",
+        "en": "Search the bundled catalog of 169 real-world PDF/print template patterns. Returns layout spec, typography, hex palette and ReportLab reproduction notes."
+      },
+      "parameters": [
+        {
+          "name": "query",
+          "description": {
+            "zh": "关键词，如 annual report editorial、trifold brochure、minimal proposal、pitch deck",
+            "en": "Keywords, e.g. annual report editorial"
+          },
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "description": {
+            "zh": "返回条数，默认 3",
+            "en": "Max results, default 3"
+          },
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "category",
+          "description": {
+            "zh": "可选，按类别过滤。实际 12 类：Other(45) / Presentation(35) / Report(19) / One-Pager(17) / Brochure(13) / Proposal(11) / Cover Design(10) / Ebook-Workbook(9) / Catalog(3) / Magazine(3) / Resume-CV(2) / Whitepaper(2)。无 Invoice 类",
+            "en": "Optional category filter."
+          },
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "generate_brand_theme",
+      "description": {
+        "zh": "【用户给了品牌色/logo主色/指定hex时必须先调它，禁止把原色直接写进样式】把一个品牌色收敛成一套可直接用的完整配色主题。按 OKLCH 把颜色收进风格允许的明度/彩度区间（杂志风彩度压到 0.12 以内），自动算出文字三级、线条三级、强调色四种用法，并用 WCAG + APCA 双卡校验；不达标会说明原因而不是硬给。产出完整 CSS 变量。用户给了品牌色/logo 主色时用它，不要直接把原 hex 写进页面。",
+        "en": "Turn a brand hex into a full, contrast-checked theme via OKLCH clamping. Returns CSS variables."
+      },
+      "parameters": [
+        {
+          "name": "brand",
+          "description": {
+            "zh": "品牌色 hex，如 #4D6BFE、#FF2442",
+            "en": "Brand hex"
+          },
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "family",
+          "description": {
+            "zh": "风格：magazine（杂志风，衬线+暖纸，彩度克制成 0.12）/ swiss（瑞士风，高饱和单色+纯白纸），默认 magazine",
+            "en": "magazine | swiss, default magazine"
+          },
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "check_contrast",
+      "description": {
+        "zh": "【用户说刺眼/太亮/太白/看不清，或你要用某个颜色做文字时，先跑它】检查两个颜色的可读性：同时给 WCAG 2.x 比值与 APCA Lc 值，并按正文/次要文字/辅助文字/色块文字/大字五个角色分别判定能不能用。配色拿不准时先跑它，别靠感觉。",
+        "en": "Check WCAG + APCA contrast for a fg/bg pair, with per-role verdicts."
+      },
+      "parameters": [
+        {
+          "name": "fg",
+          "description": {
+            "zh": "前景色（文字色）hex",
+            "en": "Foreground hex"
+          },
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "bg",
+          "description": {
+            "zh": "背景色 hex",
+            "en": "Background hex"
+          },
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "search_brands",
+      "description": {
+        "zh": "【用户说「像X那样」「参考某产品」时必须先搜，禁止凭印象编品牌配色】在 134 个真实品牌的设计系统里按关键词找参考。想「做一个像 X 那样的界面」时先搜，再用 read_brand_design 取规格。每个品牌含真实色板（平均 21 个 token）、字体层级、布局间距、圆角刻度、Do/Don't。",
+        "en": "Search 134 real brand design systems by keyword."
+      },
+      "parameters": [
+        {
+          "name": "query",
+          "description": {
+            "zh": "关键词，如开发者工具 极简、银行可信、AI 深色",
+            "en": "Keywords"
+          },
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "description": {
+            "zh": "返回条数，默认 8，最大 30",
+            "en": "Max results, default 8"
+          },
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "build_palette",
+      "description": {
+        "zh": "【写任何界面配色之前先调这个】给一个种子色或一句描述，直接返回整套已校验的配色：背景/卡片/三级文字/三级线条/主色四种用法，每个都带实测 WCAG+APCA，还有可直接粘贴的 CSS 和 Tailwind 色表。这是生成器不是检查器。build_palette(seed=\"#4D6BFE\") 或 build_palette(mood=\"SaaS 后台 专业\")。",
+        "en": "Generate a complete, contrast-verified palette from a seed hex or mood. Call BEFORE writing any colors."
+      },
+      "parameters": [
+        {
+          "name": "seed",
+          "description": {
+            "zh": "种子色 hex（品牌色/logo 主色）",
+            "en": "Seed hex"
+          },
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "mood",
+          "description": {
+            "zh": "关键词，如「SaaS 后台 专业」「杂志 温暖」「深色 开发者」",
+            "en": "Mood keywords"
+          },
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "mode",
+          "description": {
+            "zh": "light（默认）/ dark",
+            "en": "light | dark"
+          },
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "format",
+          "description": {
+            "zh": "css（默认）/ json / tailwind",
+            "en": "css | json | tailwind"
+          },
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "get_theme",
+      "description": {
+        "zh": "取一套精调主题的完整 CSS 变量，或列出全部 10 套。不传 theme 返回清单（id、中英文名、明暗、主色、是否全角色通过）；传 theme 返回全部 token + 每角色 WCAG/APCA 实测值 + 可直接粘贴的 CSS。10 套 = 杂志风 6（墨水经典/靛蓝瓷/森林墨/牛皮纸/沙丘/午夜墨）+ 瑞士风 4（克莱因蓝/柠檬黄/柠檬绿/安全橙）。",
+        "en": "Get a full token set for one of the 10 curated themes, or list them all."
+      },
+      "parameters": [
+        {
+          "name": "theme",
+          "description": {
+            "zh": "主题 id（ink-classic / indigo-porcelain / ikb / lemon）或中文名（墨水经典）。不传则列出全部。",
+            "en": "Theme id or name; omit to list all"
+          },
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "format",
+          "description": {
+            "zh": "css 只给 CSS 片段 / tokens 只给变量表 / both 默认",
+            "en": "css | tokens | both (default)"
+          },
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "read_brand_design",
+      "description": {
+        "zh": "读某个品牌的完整设计规格。不传 section 时返回品牌概览 + 全部色彩 token（含 OKLCH）+ 关键色对对比度 + 章节清单；传 section 返回该节全文（如 Colors / Typography / Layout / Shapes / Do）。不凭印象编品牌配色，取这里的真实值。",
+        "en": "Read a brand design spec: overview + color tokens, or one full section."
+      },
+      "parameters": [
+        {
+          "name": "brand",
+          "description": {
+            "zh": "品牌 id，如 vercel、linear.app、stripe、apple",
+            "en": "Brand id"
+          },
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "section",
+          "description": {
+            "zh": "可选，章节名片段：Overview / Colors / Typography / Layout / Shapes / Elevation / Do",
+            "en": "Optional section keyword"
+          },
+          "type": "string",
+          "required": false
+        }
+      ]
+    }
+  ]
+}

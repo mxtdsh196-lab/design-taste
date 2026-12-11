@@ -1,0 +1,11 @@
+# 备份与临时文件
+*.bak
+*.bak.js
+*.tmp
+*.log
+__pycache__/
+*.pyc
+
+# 本机凭据（不入库）
+secrets/
+*.env

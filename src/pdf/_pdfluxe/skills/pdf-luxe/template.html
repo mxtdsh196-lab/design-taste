@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Corm;src:url(node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:Corm;src:url(node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-italic.woff2);font-weight:500;font-style:italic}
+@font-face{font-family:Corm;src:url(node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-700-normal.woff2);font-weight:700}
+@font-face{font-family:Inter;src:url(node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:Inter;src:url(node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:Inter;src:url(node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2);font-weight:600}
+:root{--ivory:#F6F1E7;--ink:#17150F;--gold:#A8834A;--muted:#6E665A;--line:#D9CDB6;--card:#FBF8F2;--deep:#1E1B16}
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ivory);color:var(--ink);font-family:Inter;font-size:7.45pt;line-height:1.36}
+.page{width:210mm;height:297mm;padding:13mm 13mm 11mm;position:relative;page-break-after:always;overflow:hidden}
+.page:last-child{page-break-after:auto}
+.frame{position:absolute;inset:6mm;border:0.4pt solid var(--line);pointer-events:none}
+.frame:after{content:"";position:absolute;inset:1.2mm;border:0.4pt solid var(--line)}
+header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:0.6pt solid var(--gold);padding-bottom:2.6mm;margin-bottom:3.4mm}
+.kicker{font-size:6.6pt;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);font-weight:600}
+h1{font-family:Corm;font-weight:700;font-size:25pt;margin:1mm 0 0;letter-spacing:.01em;line-height:1}
+h1 em{font-style:italic;font-weight:500;color:var(--gold)}
+.meta{text-align:right;font-size:6.6pt;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:3.2mm 6mm}
+.full{grid-column:1/-1}
+section h2{font-family:Corm;font-weight:600;font-size:12.5pt;margin:0 0 1.3mm;display:flex;align-items:baseline;gap:2.4mm;border-bottom:0.4pt solid var(--line);padding-bottom:1mm}
+section h2 .n{font-style:italic;font-weight:500;color:var(--gold);font-size:12pt}
+p{margin:0 0 1.4mm}
+ul,ol{margin:0;padding-left:4mm}
+li{margin:0 0 .6mm}
+li::marker{color:var(--gold)}
+b,strong{font-weight:600}
+code{font-family:Inter;font-weight:600;font-size:7.3pt;background:#EFE6D4;color:var(--deep);padding:.2mm 1.3mm;border-radius:1mm;white-space:nowrap}
+table{width:100%;border-collapse:collapse}
+td,th{padding:.85mm 1.5mm;vertical-align:top;border-bottom:0.4pt solid var(--line);text-align:left}
+th{font-size:6.3pt;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:600;border-bottom:0.6pt solid var(--gold)}
+tr:last-child td{border-bottom:none}
+.card{background:var(--card);border:0.4pt solid var(--line);padding:2.4mm 3mm;border-radius:1.2mm}
+.mods{display:grid;grid-template-columns:1fr 1fr;gap:2.4mm}
+.mod{background:var(--card);border:0.4pt solid var(--line);border-top:1.4pt solid var(--gold);padding:1.8mm 2.6mm;border-radius:0 0 1.2mm 1.2mm}
+.mod h3{font-family:Corm;font-weight:700;font-size:12pt;margin:0 0 .8mm}
+.mod .tag{font-size:6.2pt;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.cmd td{padding:.7mm 1.2mm;border:none}
+.cmd td:first-child{white-space:nowrap;width:1%}
+.quote{font-family:Corm;font-style:italic;font-weight:500;font-size:11.5pt;color:var(--deep);border-left:1.2pt solid var(--gold);padding:.6mm 0 .6mm 3mm;margin:0}
+.tree{font-size:7.4pt;line-height:1.55}
+.tree .l1{margin-left:0}.tree .l2{margin-left:4mm;color:#2a261f}.tree .l3{margin-left:8mm;color:var(--muted)}
+.pill{display:inline-block;font-size:6.4pt;font-weight:600;padding:.3mm 1.6mm;border-radius:3mm;margin-right:.6mm}
+.y{background:#F1E3BE;color:#6A4E14}.g{background:#D8E8D2;color:#2F5427}.gr{background:#E5E1DA;color:#5A554C}.r{background:#F2D6D0;color:#7A2E22}.b{background:#D9E2EE;color:#2B4366}
+footer{position:absolute;bottom:8.5mm;left:13mm;right:13mm;display:flex;justify-content:space-between;font-size:6pt;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+.gold{color:var(--gold)}
+.small{font-size:7.1pt;color:var(--muted)}
+</style></head>
+<body>
+<div class="page"><div class="frame"></div>
+<header>
+  <div><div class="kicker">Modèle · pdf-luxe</div><h1>Votre <em>document</em></h1></div>
+  <div class="meta">Édition du JJ.MM.AAAA<br>Sous-titre discret</div>
+</header>
+<div class="grid">
+<section>
+<h2><span class="n">I</span>Une section en deux colonnes</h2>
+<p>Un paragraphe court, aéré, en Inter. Les mots importants passent en <b>gras</b>, les commandes en <code>pastille</code>.</p>
+<ul><li><b>Point clé</b> : une idée par ligne.</li><li>Les puces prennent la couleur or.</li><li>Pas plus de 5 puces par liste.</li></ul>
+</section>
+<section>
+<h2><span class="n">II</span>Un tableau à filets fins</h2>
+<table>
+<tr><th>Élément</th><th>Rôle</th></tr>
+<tr><td>Titres</td><td>Cormorant Garamond</td></tr>
+<tr><td>Texte</td><td>Inter</td></tr>
+<tr><td>Accent</td><td>Or #A8834A</td></tr>
+</table>
+</section>
+<section class="full">
+<h2><span class="n">III</span>Des cartes</h2>
+<div class="mods">
+  <div class="mod"><div class="tag">Surtitre</div><h3>Carte une</h3><p>Une carte à filet supérieur or pour un concept, un outil ou une étape.</p></div>
+  <div class="mod"><div class="tag">Surtitre</div><h3>Carte deux</h3><p>Statuts en pastilles : <span class="pill g">Validé</span><span class="pill y">En cours</span><span class="pill r">Bloqué</span></p></div>
+</div>
+</section>
+<section class="full">
+<p class="quote">Une citation ou une règle d'or, en italique, avec sa barre dorée.</p>
+</section>
+</div>
+<footer><span>Titre du document</span><span class="gold">I / I</span></footer>
+</div>
+</body></html>
