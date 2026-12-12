@@ -410,6 +410,10 @@ const ADVICE = [
   L.push("];");
   L.push("var __CH_B64 = __CH_B_PARTS.join(\"\");");
  L.push('// ===== 凭据：运行时读取，包内不落明文 =====');
+ L.push('// [网络请求披露]本包默认完全离线：不配置凭据文件时不发起任何网络请求，全部工具本地可用。');
+ L.push('//仅 recommend_for_task / search_design_docs的语义排序会读取本机凭据文件，并把用户查询文本 POST到可选本机代理 http://127.0.0.1:7871（回环地址）。');
+ L.push('//不发送文件、聊天记录、设备信息或其他本地数据；凭据文件不存在 /连接失败 /超时 /非200时自动降级为本地关键词（BM25）。');
+ L.push('//不创建凭据文件即等同于完全关闭网络请求。');
  L.push('var __CRED_PATH = "/sdcard/Download/Operit/secrets/design-taste.json";');
  L.push('var __CRED = null;');
  L.push('var __CRED_ERR = "";');

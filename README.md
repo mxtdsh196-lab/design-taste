@@ -68,6 +68,18 @@ design-taste.js      产物：可直接安装
 data 部分            brands/themes/chunks/vectors/pdftemplates 等生成数据
 ```
 
+## 网络请求
+
+本包默认完全离线。不创建凭据文件时，13个工具全部在本地工作，不发起任何网络请求。
+
+仅 recommend_for_task和 search_design_docs的语义排序会使用可选的本机代理：
+
+-目标地址 http://127.0.0.1:7871（回环地址），可被凭据文件里的 proxyBase覆盖。
+-发送内容只有用户输入的查询文本和 embedding模型名，不发送文件、聊天记录、设备信息或其他本地数据。
+-凭据从 /sdcard/Download/Operit/secrets/design-taste.json读取，不内嵌在包里，也不随包分发。
+-凭据文件不存在、连接失败、超时或返回非200时，自动降级为本地关键词（BM25）检索，功能不中断。
+-不创建该凭据文件，即等同于完全关闭网络请求。
+
 ## 注意事项
 
 - 本仓库只提供文本知识层和工具实现，不提供上游运行时。
