@@ -1,0 +1,107 @@
+#改动台账（CHANGES）
+
+格式：改了什么 /为什么改 /怎么验 /坑在哪。只记已发生的事，不写计划。
+
+---
+
+##2026-12-13 v6.1.0・v6.1.1
+
+###1) build_palette的 accent-on选色错误
+
+- **改了什么**：`src/js/color-engine.js`四处从 `onColor`换为 `onText`（APCA+WCAG双门槛，纯白优先）：
+ - `--accent-on`、`--accent-on-rgb`、`--accent-on-text`
+ - swiss风格 `accentOn`
+- **为什么改**：`onColor`只按 APCA绝对值择优，候选里又没有纯白。实测 `build_palette(seed="#5375be")`给出 `on_accent=#edeef0`，WCAG仅 **3.89**（正文需4.5），却仍返回 `success:true`且无任何提示。AI照抄会产出不合规按钮。
+- **怎么验**：同一 seed重跑，`on_accent`变 `#ffffff`，WCAG **4.51**达标；回归 mood靛蓝瓷6.06、深色 seed `#1a1a1a`17.39。
+- **坑在哪**：APCA漂亮 ≠ WCAG达标，两个门槛必须同时过；`paper`这类浅灰的 APCA会高于纯白，只看 APCA必踩。
+
+###2) build_palette增加不达标告警
+
+- **改了什么**：`builder.js`的 build_palette新增 `_rules`门槛表与 `warnings`输出；任一项不达标时逐项列出实际值/门槛，并置 `out.usable=false`；`out.next`改为分支文案。
+- **为什么改**：工具自己算出不达标却静默返回 success，是把风险推给使用者。
+- **怎么验**：`#ffff00`（收敛为 `#7f8015`，白3.89/黑3.88均不达标）、`#00ff00`、`#ffe500`、`#00ffff`四个极端 seed都触发 `usable:false`；正常 seed无警告。
+- **坑在哪**：`out.usable=false`必须写在 `var out={...}` **之后**，否则 `TypeError: Cannot set properties of undefined`。第一次就踩了。
+
+###3)35个语义分块指向旧 ID
+
+- **改了什么**：`chunks.json`里35块（7个 ID）由 `pdf/pdf-wiki-X`映射为 `pdf/X`。
+- **为什么改**：文档重命名时遗留，`__chText()`遇到这些 ID返回空串，7篇 PDF参考文档的语义召回失效。
+- **怎么验**：对产物 `__DOCS`做差集，越界块从 **35 →0**，总块数仍2563。
+- **坑在哪**：只改 `chunks.json`不跑 `reinject3.js`，产物会用旧向量；改完必须重注入再重建。
+
+###4)版本号与发布
+
+- `meta.json`版本6.0.1 →6.1.0。
+- Release `v6.1.0`（id `480042021`，asset `872790281`，8,207,854 B，sha256 `ecd81b9fcee5499c…`），下载回与本地 `cmp`+sha256一致。
+
+---
+
+##2026-12-12 v6.0.1・市场审核打回修复
+
+###1)补全网络请求披露
+
+- **改了什么**：三处写入「可选本机代理」说明：`meta.json`顶层描述、`usage_advice`提示、`builder.js`里 `__CRED_PATH`前的代码注释。内容含：目标 `127.0.0.1:7871`（回环）、仅发查询文本与 embedding模型名、凭据读取路径、降级条件（缺失/失败/超时/非200 → BM25）、关闭方式（不建凭据文件）。
+- **为什么改**：市场审核要求说明代理的可选性、发送内容与降级条件。
+- **怎么验**：产物里三处均命中；`node --check`通过；安装后包描述可见该段。
+- **坑在哪**：描述文本有空格，替换锚点必须精确匹配；heredoc里的缩进会被 shell吃掉，改用索引取行或 `chr(32)*n`拼空格。
+
+###2) README增加「网络请求」章节
+
+-仓库与 dev_package两份同步，标题用 `chr(32)`拼 `## `，否则空格被吞。
+
+---
+
+##2026-12-11构建链固化 +开源
+
+###1) builder.js丢失三样定义，导致无法独立重建
+
+- **改了什么**：
+1.补回 `async function main() {`头（原来缺失，主逻辑末尾的 `}`提前闭合沙盒包装函数）。
+2.补回 `const AUTO_DIRS = [...]`（styles/applehig/intent/_ref四组，含 titles/auditDocs/scene/role）。
+3.新建 `meta.json`作为 METADATA单一真源，main内读取；补齐 `__descZh/__descEn/__statCount/__STAT_SNAP`。
+- **为什么改**：改前 builder引用了5个从未定义的符号，沙盒报 `expecting catch or finally`与 `AUTO_DIRS is not defined`。产物头部13个工具声明一直靠临时脚本事后补，重建必丢。
+- **怎么验**：沙盒 `debug_run_sandbox_script`跑 builder，返回 `built:187 missing:[]`，scenes/roles与旧产物一致；产物 `node --check`干净，13工具全导出。
+- **坑在哪**：
+ -直接 `node --check builder.js`会误报顶层 await；要包成 `(async()=>{…})()`再查，或直接沙盒实跑。
+ - `AUTO_DIRS`决定187 vs约145篇，删掉会静默少42篇文档。
+ - `L.push('…')`字符串里的反斜杠转义要在**产物**层验证。`out.css`的 `\n`与 `brand="#hex"`都因此坏过。
+
+###2) build_palette实现重复
+
+- builder里有两份相同实现，删掉一份，只留1处定义 +1处 exports。
+
+###3)配色工具前置到首入口
+
+- ADVICE、`__nextStep`配色分支、preflight的配色/刺眼两条规则，都把 `build_palette`放到首位；preflight关键词补「配个色/调个色/选色/色板」等口语词。
+- **为什么改**：历史统计459条写设计色的消息里只有1.3%调过配色工具。检查器太被动，需要生成器前置。
+- **怎么验**：`preflight("帮我配个色")`返回 `must_call`首位 `build_palette`；`preflight("这个页面太丑了")`仍路由到 `impeccable/cheap-signals`（未回归）。
+
+###4)开源
+
+-仓库 `https://github.com/mxtdsh196-lab/design-taste`（public），232文件 /37386行。
+- README按 `AI-Notes/README写法.md`：短描述69字符、与 repo description逐字一致；无 `###`、无功能表格、无更新日志、无“为什么做”。
+- `NOTICE.md`列15个上游来源与许可证；`LICENSE`用 MIT并注明上游文档保留各自许可证。
+- Release：v6.0.0（`478493079`）、v6.0.1（`479365184`）、v6.1.0（`480042021`）。
+
+---
+
+##已知遗留（未修）
+
+|级别 |问题 |影响 |
+|---|---|---|
+| P2 |10处 references悬空（hallmark主技能9处、gate/frontend-design-audit1处） |无法查证对应章节 |
+| P2 | `src/`有205个 md，产物只认187（其余18个是 `src/pdf/_pdfdesign`与 `_pdfluxe`的上游附属文件） | intentional，但 `read_design_doc`读不到 |
+| P2 |对外文案称「57道 slop闸门」，文档内文编号到58（含38a） |功能无影响 |
+| P2 |包体内无独立 NOTICE文件，只有 builder的 NOTICE常量 |许可证声明对外不可见 |
+| P3 | `secrets/design-taste.json`内 token曾明文出现两次 |应视为已泄露，建议轮换 |
+| P3 |包体8.2MB，ai_pdf仅2.7MB |市场审核反复报「发行内容为空」，体积是唯一实质差异 |
+
+##体积构成（如需压缩）
+
+|部分 |大小 |说明 |
+|---|---|---|
+| `__CH_B`向量 base64 |3.33 MB | float32 → int8可降到约0.85 MB |
+| `__DOCS`文档正文 |1.90 MB |必需 |
+| `__BRANDS`品牌数据 |1.87 MB |必需 |
+| `__CH_M` chunk元数据 |0.23 MB | |
+| `__PDFTPL` |0.15 MB | |
