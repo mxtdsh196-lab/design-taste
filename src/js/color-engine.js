@@ -227,7 +227,7 @@ var __CE = (function () {
       vars: {
         '--paper': t.paper, '--paper-2': t.paper2, '--ink': t.ink, '--muted': t.muted,
         '--accent': t.accent, '--accent-soft': t.accentSoft,
-        '--accent-on': onColor(t.accent, [t.ink, t.paper]),
+        '--accent-on': onText(t.accent, '#ffffff', ['#ffffff', t.ink, t.paper]),
         '--accent-ink': roles.accentInk.hex,
         '--accent-display': accentDisplay(t.accent, roles.accentInk.hex, t.paper),
         '--accent-ink-inverse': textSafeAccent(t.accent, t.ink).hex,
@@ -239,8 +239,8 @@ var __CE = (function () {
         '--line': roles.line.hex,
         '--line-subtle': roles.lineSubtle.hex,
         '--ink-rgb': rgbTriplet(t.ink), '--paper-rgb': rgbTriplet(t.paper), '--accent-rgb': rgbTriplet(t.accent),
-        '--accent-on-rgb': rgbTriplet(onColor(t.accent, [t.ink, t.paper])),
-        '--accent-on-text': onText(t.accent, onColor(t.accent, [t.ink, t.paper]), [t.ink, t.paper, '#ffffff'])
+        '--accent-on-rgb': rgbTriplet(onText(t.accent, '#ffffff', ['#ffffff', t.ink, t.paper])),
+        '--accent-on-text': onText(t.accent, '#ffffff', ['#ffffff', t.ink, t.paper])
       },
       roles: roles
     };
@@ -351,7 +351,7 @@ var __CE = (function () {
     var a = hexToOklch(accent);
     var accentBright = oklchToHex({ l: Math.min(a.l + 0.18, 0.92), c: a.c, h: a.h });
     var accentDeep = oklchToHex({ l: Math.max(a.l - 0.15, 0.20), c: a.c, h: a.h });
-    var accentOn = Math.abs(apca('#ffffff', accent)) > Math.abs(apca(n.ink, accent)) ? '#ffffff' : n.ink;
+    var accentOn = onText(accent, '#ffffff', ['#ffffff', n.ink]);
     var accentInk = textSafeAccent(accent, n.grey1).hex;
     var t = { accent: accent, accentBright: accentBright, accentDeep: accentDeep, accentOn: accentOn, accentInk: accentInk };
     return finish('swiss', t, deriveSwiss(n, t), notes);

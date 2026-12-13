@@ -1083,7 +1083,11 @@ const ADVICE = [
   L.push('    accent_as_small_text: chk(groups.accent.as_small_text, paper),');
   L.push('    text_on_accent: chk(groups.accent.on_accent, groups.accent.base)');
   L.push('  };');
-  L.push('  var out = { success: true, source: source, mode: mode, palette: groups, verify: verify };');
+  L.push(' var _rules = { body_on_bg: [75,7], secondary_on_bg: [60,4.5], accent_as_small_text: [60,4.5], text_on_accent: [45,4.5] };');
+  L.push(' var warnings = [];');
+  L.push(' for (var _k in verify) { if (!verify[_k]) { continue; } var _r = _rules[_k]; if (!_r) { continue; } if (verify[_k].wcag < _r[1] || Math.abs(verify[_k].apca) < _r[0]) { warnings.push(_k + "不达标: WCAG " + verify[_k].wcag + "需 " + _r[1] + ", APCA " + verify[_k].apca); } }');
+  L.push(' var out = { success: true, source: source, mode: mode, palette: groups, verify: verify, warnings: warnings };');
+  L.push(' if (warnings.length) { out.usable = false; }');
   L.push('  if (fmt === "css" || fmt === "tailwind") {');
   L.push('    var kv = [];');
   L.push('    for (var k in v) { if (Object.prototype.hasOwnProperty.call(v, k)) { kv.push("  " + k + ": " + v[k] + ";"); } }');
@@ -1097,7 +1101,7 @@ const ADVICE = [
   L.push('      border: groups.surface.border');
   L.push('    };');
   L.push('  }');
-  L.push('  out.next = "直接把这个 css 粘进样式里，或按 palette 里的分组取值。不要再自己编十六进制。";');
+  L.push(' out.next = warnings.length ? ("色板已生成，但 " + warnings.length + "项不达标，逐项见 warnings，不要直接使用不达标组合；换 seed/mood重生成，或对该位置单独加深/提亮。") : "直接把这个 css粘进样式里，或按 palette里的分组取值。不要再自己编十六进制。";');
   L.push('  return out;');
   L.push('}');
   L.push('');
