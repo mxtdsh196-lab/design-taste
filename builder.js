@@ -326,6 +326,12 @@ const ADVICE = [
     BT_SRC = bt.content;
   } catch (e) { BT_SRC = ''; }
   if (BT_SRC) { L.push(BT_SRC); }
+  let GAL_SRC = '';
+  try {
+    const gl = await F.read(BASE + '/src/js/gallery-tool.js');
+    GAL_SRC = gl.content;
+  } catch (e) { GAL_SRC = ''; }
+  if (GAL_SRC) { L.push(GAL_SRC); }
  // chunk-meta-and-vectors
   L.push("function __b64ToUtf8(b64) {");
   L.push(" var C = \"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/\";");
@@ -1259,6 +1265,7 @@ const ADVICE = [
   L.push('exports.get_theme = get_theme;');
   L.push('exports.build_palette = build_palette;');
   L.push('exports.preflight = preflight;');
+  L.push('exports.render_gallery = render_gallery;');
   L.push('');
 
   const out = L.join('\n');

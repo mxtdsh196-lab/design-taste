@@ -4,6 +4,27 @@
 
 ---
 
+## 2026-12-26 v6.2.0・效果可视化
+
+### 1) 新增 render_gallery（运行时生成，不随包分发页面）
+
+- **改了什么**：新增 `src/js/gallery-tool.js`（14KB），builder 内嵌并导出；meta.json 增加第 14 个工具声明与 usage_advice 入口。用包内已有的 `__THEMES` 与 `__BRANDS` 现场渲染 HTML：10 套主题各生成一张真实界面样张（背景/卡片/三级文字/主色/按钮/线条全用 token，附 WCAG+APCA 实测）+ 134 个品牌色板；支持按杂志风/瑞士风/明暗筛选和品牌搜索。
+- **为什么改**：包里所有价值都在色板与数字里，用户看不见。原来只能读 `get_theme` 的 hex 列表，无法直观比较。要求不随包分发页面、体积不能明显增加。
+- **怎么验**：产物 8,235,526 B，只比 v6.1.1 的 8,219,722 B 多约 15.8KB；`node --check` 通过；实测调用返回 138,234 B HTML，10 张主题卡、134 张品牌卡、0 个空色条、51 处 WCAG 数值；`browser_snapshot` 在内置浏览器读到筛选按钮与搜索框。
+- **坑在哪**：`extended_file_tools:open_file` 打开 .html 会被交给系统安装器，不是浏览器；改用 `browser_navigate` 打开 `file://<path>` 已在内置浏览器实测通过。browser_navigate 是 headless 渲染，用户看不到，所以另生成独立 `themes-preview.png`（PIL，1200×1920，277KB）放在仓库根目录，可直接看图。
+
+### 2) 构建不再依赖沙盒
+
+- **改了什么**：用 node 模拟 `Tools.Files.read/write` 与 `Tools.Net.http` 的适配层执行 builder。
+- **为什么改**：本轮 `debug_run_sandbox_script` 不在可用工具集中，导致 builder 无法执行。
+- **怎么验**：适配层运行 builder 返回 `built:187 missing:[] write_success:true`，产物语法与工具实测均通过。
+
+### 3) 上游复查
+
+- taste-skill 已从 v2 升到 2.6.0（references 从 10 篇/141KB 扩到 42 篇/756KB，但主技能改为依赖 Node 脚本 `style.mjs`/`look.mjs`，本环境跑不了，只吸收文本知识层）；emilkowalski/skills 新增 `ui-research`、`fix-layout-shift`；awesome-design-md 的 DESIGN.md 仍为 134 个（已全部吸收）。本轮未把这些增量并入产物，留待后续按文本层筛选吸收。
+
+---
+
 ##2026-12-13 v6.1.0・v6.1.1
 
 ###1) build_palette的 accent-on选色错误

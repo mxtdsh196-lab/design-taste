@@ -8,6 +8,7 @@
 - 187 篇设计规范，按 scene（native/web/pdf/email/slides/any）和 role（design/audit）分类，覆盖 Material Design 3、Apple HIG、taste、impeccable、hallmark 等 17 个来源。
 - `build_palette` 配色生成器：给一个种子色或一句描述，一次返回整套已校验色板、WCAG/APCA 实测值、可粘贴的 CSS 和 Tailwind 色表。
 - `get_theme` 取 10 套精调主题的完整 token 与对比度；`generate_brand_theme` 用 OKLCH 把品牌色收敛成可落地的主题。
+- `render_gallery` 现场生成效果样张 HTML：把 10 套主题渲染成真实界面样张、134 个品牌色板，数据从包内读取，不联网也不增加包体。
 - `check_contrast` 同时给 WCAG 比值和 APCA Lc，并按正文、次要、辅助等角色分别判定。
 - 134 个真实品牌的设计系统，`search_brands` 检索、`read_brand_design` 取色板、字体、布局与 Do/Don't。
 - 169 条 PDF/印刷模板，`search_pdf_templates` 直接给版式、字体、配色与复现说明。
@@ -67,6 +68,12 @@ meta.json            METADATA 单一真源
 design-taste.js      产物：可直接安装
 data 部分            brands/themes/chunks/vectors/pdftemplates 等生成数据
 ```
+
+## 查看效果
+
+仓库根目录的 `themes-preview.png` 是 10 套主题的真实界面样张总览（含实测对比度），可以直接打开查看。
+
+在 Operit 里调用 `render_gallery()` 会现场生成 HTML 样张到 `/sdcard/Download/Operit/design-taste-gallery.html`，然后用 `operit_editor` 执行 `browser_navigate` 打开 `file://<该路径>` 即可在内置浏览器查看，支持按杂志风/瑞士风/明暗筛选和品牌搜索。不要用 `extended_file_tools:open_file` 打开 .html，它会把文件交给系统安装器。
 
 ## 网络请求
 
