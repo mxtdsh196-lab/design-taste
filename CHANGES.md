@@ -4,6 +4,21 @@
 
 ---
 
+## 2026-12-26 v6.3.0・Taste 2.6 全量切换（去冲突）
+
+### 1) 旧 v2 作废，换成 2.6 单一真源
+
+- **改了什么**：删掉旧 tasteskill v2 的 10 篇，全量换成上游 2.6.0 的 42 篇 references + `writing.md`，并新增统一判据 `src/taste/canon.md`；MANIFEST 显式列出 43 篇，重算 chunks.json（2859 块，taste 438 块）与 vectors.json（220 篇）。
+- **为什么改**：v2 与 2.6 是同一体系的两个互斥判据（页边距 16–32px vs 144px、容器无固定 vs 1280@x80、细线 banned vs 常规结构、eyebrow banned vs 允许、静态 lint vs 浏览器 gate），两份并进包会让 AI 拿到相反数字。按单一真源原则全量切换，不混装。
+- **怎么验**：产物 9,271,905 B（+0.94MB）；`node --check` 通过；220 篇文档、2859 chunk、chunk 越界 0；`read_design_doc(taste/canon)` 实测可读；`taste/copy` 18,939B、`taste/motion` 36,581B 确认为 2.6 新内容；`recommend_for_task` 语义排序正常；`render_gallery` 回归正常。
+- **坑在哪**：重写 `gen_chunks_node.mjs` 时漏了 `pdf/pdf-wiki-*` → `pdf/*` 映射，第一次验证抓到 35 块越界，补上后归零。
+
+### 2) canon.md 的两层规则
+
+- A 层（文本规则，可直接照做）与 B 层（依赖上游 `gate.mjs`/`style.mjs`/无头 Chrome，只能当人工核对清单，不得声称已通过）分开标注；旧版作废数值列对照表；中文排版仍以 `uxwriting/cjk-typography` 为准，对比度以 `check_contrast` 实测为准。
+
+---
+
 ## 2026-12-26 v6.2.0・效果可视化
 
 ### 1) 新增 render_gallery（运行时生成，不随包分发页面）
