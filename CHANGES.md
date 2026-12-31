@@ -4,6 +4,23 @@
 
 ---
 
+## 2027-01-01 v6.4.1・来源数据修正与生效副本统一
+
+### 1) 来源数/工具数等元数据纠正
+
+- **改了什么**：`meta.json` 里 `list_design_docs` 描述「17 个来源分组」→「18 个来源分组」、包描述「13个工具全部本地可用」→「14个工具全部本地可用」，包描述来源清单补上「去 AI 味（chris-skills 与 Claude 官方 design skills）」；`README.md` 致谢补 tinydesign-wq/chris-skills（MIT）与 anthropics/skills；`NOTICE.md` 来源表新增 chris-skills、anthropics/skills 两行与 deai 组的冲突裁决说明。
+- **为什么改**：v6.4.0 加入 deai 组后实际是 226 篇 / 18 个来源 / 14 个工具，但 meta 与文档仍写 17 个来源与 13 个工具，数据来源清单也没列两个新上游。
+- **怎么验**：产物 `__DOCS` 统计 skills = 18（taste 43 / deai 6 / impeccable 26 / hallmark 13 / md3 1 / webguidelines 3 / pdf 13 / uxwriting 3 / email 1 / slides 3 / md3audit 1 / applehig 22 / gate 7 / designops 3 / styles 47 / emil 20 / _ref 13 / intent 1）。
+
+### 2) 市场发布报「所选 GitHub Release 资产与本地插件文件不一致」的根因
+
+- **根因**：`ExtensionStore` 的加载作用域顺序是 `[space, device]`，同一 id 先命中的生效。`space/packages/design-taste.js` 仍是 6.3.0（sha `73b779f3…`），`device/packages/design-taste.js` 是 6.4.0 但没有 space/device 的 record（未注册）→ 发布页 `getPublishablePackageSources` 走 `findPackageFile` → 读 space 的 record → 指向 6.3.0 文件。与 v6.4.0 Release 资产（sha `2322b03e…`）的 sha 不等，校验抛错。
+- **怎么验**：`list_design_docs` 运行实例返回 220 篇（6.3.0 的数），包描述里「17 个来源」也是 6.3.0 的文案，证实生效的是 6.3.0。
+- **修法**：把 6.4.1 的产物写入 `space/packages/design-taste.js`，与 Release 资产字节完全一致。
+- **坑在哪**：`/sdcard/Android/data/app.operit/` 在 proot 里 `Permission denied`，不能从那里找 external files；而 `getExternalFilesDir` 不是 Android 侧那个路径。实际路径是 identity 下的 `extensions/{space,device}/packages/`。
+
+---
+
 ## 2026-12-31 v6.4.0・吸收 Claude design 与 chris-skills（按实际使用场景分类）
 
 ### 1) 新增 deai 自组（6 篇）

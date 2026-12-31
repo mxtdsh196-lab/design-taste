@@ -1,12 +1,12 @@
 {
   "name": "design-taste",
-  "version": "6.4.0",
+  "version": "6.4.1",
   "display_name": {
     "zh": "设计审美",
     "en": "Design Taste"
   },
   "description": {
-    "zh": "内嵌设计规范知识库：taste-skill、impeccable、hallmark、Material Design 3（含 Compose 实现）、Apple HIG、web-interface-guidelines、ux-ui-agent-skills、designer-skills、awesome-design-skills（44 种审美风格）、emilkowalski/skills、fullstack-web-ui-skills、PDF/印刷排版、UX 写作与中文排版、邮件设计、演示文稿、意图映射表（用户口语 → 设计问题）、**134 个真实品牌的设计系统**（含真实色板与布局规格）、以及上游 references 原始文档。按 scene(native/web/pdf/email/slides/any) × role(design/audit) 分类，共 226 篇、17 个来源，供 AI 按场景按需读取。配色有 5 个工具：build_palette（写任何界面配色之前先调，给 seed 或 mood 一次返回整套已校验色板+CSS+Tailwind，生成器不是检查器）、generate_brand_theme（品牌色按 OKLCH 收敛 + WCAG/APCA 双卡校验）、check_contrast（对比度逐角色判定）、search_brands / read_brand_design（检索 134 品牌真实规格）。【可选的本机代理与网络请求】本包默认完全离线：不配置凭据文件时不发起任何网络请求，13个工具全部本地可用。仅 recommend_for_task / search_design_docs的语义排序会用到可选本地代理：\n-目标：http://127.0.0.1:7871（本机回环地址），可被 secrets文件里的 proxyBase覆盖；\n-发送内容：仅用户输入的查询文本（task/query字符串）与 embedding模型名；不发送文件、聊天记录、设备信息或其他本地数据；\n-凭据：从 /sdcard/Download/Operit/secrets/design-taste.json读取（accountId / apiToken），不内嵌在包内、不随包分发；\n-降级条件：凭据文件不存在、连接失败、超时或返回非200时，自动退回本地关键词（BM25）检索，功能不中断，结果不含 cos归一化分；\n-关闭方式：不创建该凭据文件即等同于完全关闭网络请求。",
+    "zh": "内嵌设计规范知识库：taste-skill、impeccable、hallmark、Material Design 3（含 Compose 实现）、Apple HIG、web-interface-guidelines、ux-ui-agent-skills、designer-skills、awesome-design-skills（44 种审美风格）、emilkowalski/skills、fullstack-web-ui-skills、PDF/印刷排版、UX 写作与中文排版、邮件设计、演示文稿、意图映射表（用户口语 → 设计问题）、去 AI 味（chris-skills 与 Claude 官方 design skills）、**134 个真实品牌的设计系统**（含真实色板与布局规格）、以及上游 references 原始文档。按 scene(native/web/pdf/email/slides/any) × role(design/audit) 分类，共 226 篇、18 个来源，供 AI 按场景按需读取。配色有 5 个工具：build_palette（写任何界面配色之前先调，给 seed 或 mood 一次返回整套已校验色板+CSS+Tailwind，生成器不是检查器）、generate_brand_theme（品牌色按 OKLCH 收敛 + WCAG/APCA 双卡校验）、check_contrast（对比度逐角色判定）、search_brands / read_brand_design（检索 134 品牌真实规格）。【可选的本机代理与网络请求】本包默认完全离线：不配置凭据文件时不发起任何网络请求，14个工具全部本地可用。仅 recommend_for_task / search_design_docs的语义排序会用到可选本地代理：\n-目标：http://127.0.0.1:7871（本机回环地址），可被 secrets文件里的 proxyBase覆盖；\n-发送内容：仅用户输入的查询文本（task/query字符串）与 embedding模型名；不发送文件、聊天记录、设备信息或其他本地数据；\n-凭据：从 /sdcard/Download/Operit/secrets/design-taste.json读取（accountId / apiToken），不内嵌在包内、不随包分发；\n-降级条件：凭据文件不存在、连接失败、超时或返回非200时，自动退回本地关键词（BM25）检索，功能不中断，结果不含 cos归一化分；\n-关闭方式：不创建该凭据文件即等同于完全关闭网络请求。",
     "en": "Design reference knowledge base: taste-skill, impeccable, hallmark, Material Design 3 (incl. Compose), Apple HIG, web-interface-guidelines, ux-ui-agent-skills, designer-skills, 44 aesthetic styles, emilkowalski motion craft, PDF/print layout, UX writing and CJK typography, email design, slide decks, an intent map, and 134 real brand design systems with real palettes and layout specs, plus upstream reference docs. Classified by scene x role: 226 docs from 18 sources. Five colour tools: build_palette (call BEFORE writing any colors), generate_brand_theme (OKLCH clamping + WCAG/APCA checks), check_contrast, search_brands, read_brand_design. Optional local proxy for semantic ranking only (fully offline by default): only the user query text and the embedding model name are POSTed to http://127.0.0.1:7871 (loopback, overridable via proxyBase); no files, chat history, device info or other local data are sent. Credentials are read from a local secrets file and are never bundled. If the credentials file is absent, the connection fails, times out or returns non-200, ranking falls back to local keyword (BM25) search with no cos scores. Omitting the credentials file disables all network requests."
   },
   "category": "Design",
@@ -51,7 +51,7 @@
     {
       "name": "list_design_docs",
       "description": {
-        "zh": "两级目录。不传参数返回 17 个来源分组（每组篇数+场景+角色）；传 skill 返回该组全部文档。也可按 scene(native/web/pdf/email/slides/any) / role(design/audit) 过滤。不确定读哪篇时改用 preflight 或 search_design_docs。",
+        "zh": "两级目录。不传参数返回 18 个来源分组（每组篇数+场景+角色）；传 skill 返回该组全部文档。也可按 scene(native/web/pdf/email/slides/any) / role(design/audit) 过滤。不确定读哪篇时改用 preflight 或 search_design_docs。",
         "en": "List bundled design reference docs, optionally filtered by scene (native/web/any) and role (design/audit)."
       },
       "parameters": [

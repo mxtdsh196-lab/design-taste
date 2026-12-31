@@ -19,12 +19,16 @@
 | dsh-guizang-design | https://github.com/op7418/dsh-guizang-design | 见上游 |
 | awesome-design-md（134 个品牌设计系统） | https://github.com/VoltAgent/awesome-design-md | 见上游 |
 | motion-design-skill | https://github.com/LottieFiles/motion-design-skill | 见上游 |
+| chris-skills（去 AI 味 UI 四步精修） | https://github.com/tinydesign-wq/chris-skills | MIT |
+| anthropics/skills（frontend-design、canvas-design） | https://github.com/anthropics/skills | 见上游（仓库无顶层 LICENSE，使用条款以仓库说明为准） |
 
 ## 数据与设计系统
 
 - 10 套主题的语义 token 与 OKLCH 收敛算法移植自 dsh-guizang-design，按其上游许可证使用。
 - 134 个品牌的设计系统数据整理自 awesome-design-md，每个品牌保留原始出处。
 - 动效编排原则整理自 LottieFiles/motion-design-skill。
+- 去 AI 味四步法（间距、图标图表、字体文案、视觉降噪）与 Claude 官方 frontend-design、canvas-design 文本整理进 deai 组。
+  8px 栅格/20-24px 外边距仅适用于组件内部与移动端；网页大尺度版式与留白以 taste 2.6 的 layout-v4 为唯一判据，冲突裁决写在 src/taste/canon.md。
 - PDF 排版模板来自 pdfdesign 项目，许可证见 `src/pdf/_pdfdesign/LICENSE`。
 - pdf-luxe 模板来自上游项目，许可证见 `src/pdf/_pdfluxe/LICENSE`。
 
