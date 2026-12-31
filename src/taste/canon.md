@@ -34,6 +34,23 @@
 - `kit.md`、`library.md`、`tools.md`、`architecture.md`、`three.md`、`studio.md`、`effects-objects.md` 中引用 `assets/`、`scripts/` 与 `plan.json` 的部分，仅作设计思路参考。
 - 人工审查时可把 `gate.md` 的 FAIL 条目当清单逐条对照代码，但结论必须写明「人工静态核对」，不能写成「gate 通过」。
 
+## 与其他去 AI 味体系的分工与冲突裁决
+
+包内有三套去 AI 味资源，**按层次分工，不互为替代**：
+
+| 体系 | 定位 | 何时用 |
+|---|---|---|
+| 本目录 `taste/*`（2.6） | **网页大尺度版式的唯一数值真源** | 首屏、分区留白、容器宽度、页面序列 |
+| `hallmark/*`、`impeccable/cheap-signals` | 诊断「为什么看起来廉价/AI 味」 | 需要指出成因、列反模式时 |
+| `craft/de-ai-ui`（chris-skills，MIT） | **按步骤修的执行流程**（四步法） | 已确认要“去 AI 味”后，按步骤改 |
+
+### 冲突裁决（必读）
+
+- `craft/de-ai-ui` 的 **8px 栅格、外边距 20–24px** 仅适用于**卡片/表单/图表/Dashboard 的组件内部间距与移动端**。网页大尺度版式一律以 `taste/layout-v4` 为准（1440 下 `.wrap` 1280@x80、144/112/88 分段留白、同底色 288px）。**不要拿 20–24px 去缩小网页分段留白。**
+- `craft/claude-frontend-design` 的「5 类 AI 生成设计默认特征」与 `hallmark/anti-patterns`、`hallmark/slop-test` 是同一件事的两种写法（前者带具体 hex）。审查时优先用 hallmark / taste 的清单，本篇用于快速对照。
+- `craft/canvas-design` 只用于**海报与静态视觉作品**，不要用于网页或界面；版式落地仍走 `pdf/poster-layout-engine` 与 `pdf/poster-qa`。
+- 三套在「去 Emoji、去套话、单主色占比 ≤ 5%、去荧光渐变」上完全一致，可直接互相引用。
+
 ## 与包内其他体系的关系
 
 - 与本包 `impeccable`、`hallmark`、`taste` 的 audit 类文档在**反 AI 味、可访问性、对比度**上基本一致；若数值冲突，网页视觉尺度以本目录（taste 2.6）为准，WCAG 对比度以 `check_contrast` 实测为准。

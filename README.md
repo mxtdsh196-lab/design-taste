@@ -1,11 +1,11 @@
 # design-taste
-给 AI 用的设计审美规范包：220 篇规范、134 个品牌设计系统、10 套主题，写配色前先调 build_palette 出成品色板。
+给 AI 用的设计审美规范包：226 篇规范、134 个品牌设计系统、10 套主题，写配色前先调 build_palette 出成品色板。
 
 这是一个 Operit 沙盒包，把设计规范和品牌数据做成 AI 可调用的工具。AI 不需要靠记忆写色值和版式，配色、对比度、品牌规格、字体排版都有对应的生成器或查询接口。包内只搬运上游 skill 的文本知识层，上游运行时（taste 的 Chrome 脚本、impeccable 的 Rust 引擎、hallmark 的 slop-test）不包含也无法在本环境运行。
 
 ## 功能
 
-- 220 篇设计规范，按 scene（native/web/pdf/email/slides/any）和 role（design/audit）分类，覆盖 Material Design 3、Apple HIG、Taste Skill 2.6、impeccable、hallmark 等 17 个来源。taste 2.6 是网页视觉唯一判据，详见 `src/taste/canon.md`。
+- 226 篇设计规范，按 scene（native/web/pdf/email/slides/any）和 role（design/audit）分类，覆盖 Material Design 3、Apple HIG、Taste Skill 2.6、impeccable、hallmark、Claude 官方 design skills、chris-skills 等 18 个来源。taste 2.6 是网页视觉唯一判据，详见 `src/taste/canon.md`。
 - `build_palette` 配色生成器：给一个种子色或一句描述，一次返回整套已校验色板、WCAG/APCA 实测值、可粘贴的 CSS 和 Tailwind 色表。
 - `get_theme` 取 10 套精调主题的完整 token 与对比度；`generate_brand_theme` 用 OKLCH 把品牌色收敛成可落地的主题。
 - `render_gallery` 现场生成效果样张 HTML：把 10 套主题渲染成真实界面样张、134 个品牌色板，数据从包内读取，不联网也不增加包体。
@@ -60,7 +60,7 @@ bash build.sh
 ## 目录结构
 
 ```
-src/                 220 篇上游规范与数据
+src/                 226 篇上游规范与数据
 src/js/              色彩引擎、品牌工具实现源
 build.sh             构建入口
 builder.js           构建源：读 src 生成单文件产物

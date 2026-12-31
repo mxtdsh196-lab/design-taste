@@ -4,6 +4,21 @@
 
 ---
 
+## 2026-12-31 v6.4.0・吸收 Claude design 与 chris-skills（按实际使用场景分类）
+
+### 1) 新增 deai 自组（6 篇）
+
+- **改了什么**：新建 `src/craft/`，内嵌 6 篇：`de-ai-ui`（chris-skills 去 AI 味四步精修）+ 3 篇细则（design-tokens、icons-and-charts、copy-purification）+ `claude-frontend-design`（Claude 官方）+ `canvas-design`（Claude 官方）。skill 名用 `deai` 避开已有 `taste/craft` 与 `impeccable/craft` 重名。
+- **为什么改**：包内已有“诊断为什么丑”的文档（impeccable/cheap-signals、hallmark/anti-patterns）但缺“按步骤修”的执行流程。chris-skills 补上四步法（统一间距→视觉降噪→图标图表→文案字体），且与包内体系大多一致（去 Emoji、去套话、单主色≤5%、去荧光渐变）。
+- **冲突裁决**（写在 `taste/canon.md` 与各篇首注）：chris 的 **8px 栅格 / 外边距 20–24px** 仅适用于组件内部与移动端；网页大尺度版式仍以 `taste/layout-v4` 为准（1440 下 1280@x80、144/112/88 分段留白、同底色 288px）。`canvas-design` 只用于海报/静态视觉，不得用于网页或界面。没有吸收的：brand-guidelines（Anthropic 自家品牌色，通用性低）、discernment-nudge（与设计无关）、web-artifacts-builder（依赖 init-artifact.sh 脚本链，本环境跑不了）、theme-factory（与包内 10 套网页主题场景不重叠）。
+- **怎么验**：226 篇文档、2905 chunk、越界 0；`read_design_doc(deai/de-ai-ui)` 5138 字、`deai/claude-frontend-design` 9722 字、`taste/canon` 含量「冲突裁决」段；`recommend_for_task(task="去 AI 味 页面看着廉价")` 前5命中 4 篇 deai；`search_design_docs("去 AI 味")` 命中 3 篇。
+- **坑在哪**：
+  - skill 名不能用 `craft`（已占用），改 `deai`。
+  - 向量生成遇 **Cloudflare 每日额度用完**（code 4006，10000 neurons/day），无法生成新 chunk 向量。改用零向量补齐 46 条 chunk（cos=0 不影响 BM25 与 read_design_doc，语义排序里排最后）。**额度恢复后应重跑 gen_chunks 补齐真向量**。
+  - chunk 的 docId 前缀必须用 skill 名（`deai/`）而非目录名（`craft/`），否则 46 条 chunk 越界。
+
+---
+
 ## 2026-12-26 v6.3.0・Taste 2.6 全量切换（去冲突）
 
 ### 1) 旧 v2 作废，换成 2.6 单一真源
