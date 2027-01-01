@@ -1,6 +1,6 @@
 > **来源**：anthropics/skills · skills/frontend-design（Claude 官方 Agent Skill，许可证见上游 LICENSE.txt）。
 >
-> **与包内判据的关系**：本篇的「5 类 AI 生成设计默认特征」与 `hallmark/anti-patterns`、`hallmark/slop-test`、`taste/copy-tells` 高度重叠，是同一件事的**更具体版本**（带具体 hex，如奶油底 #F4F1EA + 陶土橙 #D97757）。遇到反 AI 味审查时，优先用 `hallmark/slop-test` 与 `taste/tells`；本篇用于快速对照与排印/写作层面的补充。版式数值仍以 `taste/layout-v4` 为准。
+> **与包内判据的关系**：本篇的「5 类 AI 生成设计默认特征」与 `hallmark/anti-patterns`、`hallmark/slop-test`、`taste/copy-tells` 高度重叠，是同一件事的**更具体版本**（带具体 hex，如奶油底 #F4F1EA + 陶土橙 #D97757）。遇到反 AI 味审查时，优先用 `hallmark/slop-test` 与 `taste/copy-tells`；本篇用于快速对照与排印/写作层面的补充。版式数值仍以 `taste/layout-v4` 为准。
 
 ---
 name: frontend-design

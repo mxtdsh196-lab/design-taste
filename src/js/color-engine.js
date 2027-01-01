@@ -363,7 +363,7 @@ var __CE = (function () {
     hexToOklch: hexToOklch, oklchToHex: oklchToHex, maxChroma: maxChroma,
     wcag: wcag, apca: apca, deltaE: deltaE, luminance: luminance,
     mix: mix, passes: passes, FLOORS: FLOORS,
-    magazineFromBrand: magazineFromBrand, swissFromBrand: swissFromBrand,
+    magazineFromBrand: magazineFromBrand, swissFromBrand: swissFromBrand, onText: onText,
     auditTheme: auditTheme,
     // 从已定稿的 seed 推导完整 token（给 get_theme 用）
     deriveMagazine: deriveMagazine,

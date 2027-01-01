@@ -1,11 +1,11 @@
 # design-taste
-给 AI 用的设计审美规范包：187 篇规范、134 个品牌设计系统、10 套主题，写配色前先调 build_palette 出成品色板。
+给 AI 用的设计审美规范包：230 篇规范、134 个品牌设计系统、10 套主题，写配色前先调 build_palette 出成品色板。
 
 这是一个 Operit 沙盒包，把设计规范和品牌数据做成 AI 可调用的工具。AI 不需要靠记忆写色值和版式，配色、对比度、品牌规格、字体排版都有对应的生成器或查询接口。包内只搬运上游 skill 的文本知识层，上游运行时（taste 的 Chrome 脚本、impeccable 的 Rust 引擎、hallmark 的 slop-test）不包含也无法在本环境运行。
 
 ## 功能
 
-- 187 篇设计规范，按 scene（native/web/pdf/email/slides/any）和 role（design/audit）分类，覆盖 Material Design 3、Apple HIG、taste、impeccable、hallmark 等 17 个来源。
+- 230 篇设计规范，按 scene（native/web/pdf/email/slides/any）和 role（design/audit）分类，覆盖 Material Design 3、Apple HIG、taste、impeccable、hallmark、Design DNA（参考图 → DNA JSON → 复刻）等 19 个来源。
 - `build_palette` 配色生成器：给一个种子色或一句描述，一次返回整套已校验色板、WCAG/APCA 实测值、可粘贴的 CSS 和 Tailwind 色表。
 - `get_theme` 取 10 套精调主题的完整 token 与对比度；`generate_brand_theme` 用 OKLCH 把品牌色收敛成可落地的主题。
 - `check_contrast` 同时给 WCAG 比值和 APCA Lc，并按正文、次要、辅助等角色分别判定。
@@ -37,6 +37,8 @@ build_palette(seed="#4D6BFE")
 
 ```
 preflight(task="这个页面太丑了")
+audit_catalog()
+# 参考图复刻：先读 dna/skill，字段见 dna/schema，落地照 dna/generation
 get_theme()
 get_theme(theme="ink-classic")
 search_brands(query="开发者工具 极简")
@@ -54,12 +56,12 @@ search_pdf_templates(query="annual report", category="Report")
 bash build.sh
 ```
 
-脚本刷新数据、生成主题、平铺文档、注入 chunk，最后在 Operit 里用 `debug_run_sandbox_script` 执行 `builder.js` 生成产物，并对产物做语法与内容校验。`meta.json` 是工具声明的单一真源，产物头部 13 个工具的描述由它生成。
+脚本刷新数据、生成主题、平铺文档、注入 chunk，最后在 Operit 里用 `debug_run_sandbox_script` 执行 `builder.js` 生成产物，并对产物做语法与内容校验。`meta.json` 是工具声明的单一真源，产物头部 15 个工具的描述由它生成。
 
 ## 目录结构
 
 ```
-src/                 187 篇上游规范与数据
+src/                 230 篇上游规范与数据
 src/js/              色彩引擎、品牌工具实现源
 build.sh             构建入口
 builder.js           构建源：读 src 生成单文件产物
@@ -70,7 +72,7 @@ data 部分            brands/themes/chunks/vectors/pdftemplates 等生成数据
 
 ## 网络请求
 
-本包默认完全离线。不创建凭据文件时，13个工具全部在本地工作，不发起任何网络请求。
+本包默认完全离线。不创建凭据文件时，15个工具全部在本地工作，不发起任何网络请求。
 
 仅 recommend_for_task和 search_design_docs的语义排序会使用可选的本机代理：
 
@@ -90,7 +92,7 @@ data 部分            brands/themes/chunks/vectors/pdftemplates 等生成数据
 
 ## 致谢
 
-本包整理了多个开源设计项目的文本规范：taste-skill、impeccable、hallmark、Material Design 3、emilkowalski/skills、awesome-design-skills 等构成的规范库，主题算法来自 dsh-guizang-design，134 个品牌数据来自 awesome-design-md，动效原则来自 LottieFiles/motion-design-skill。完整来源清单和许可证见 NOTICE.md。
+本包整理了多个开源设计项目的文本规范：taste-skill、impeccable、hallmark、Material Design 3、emilkowalski/skills、awesome-design-skills 等构成的规范库，主题算法来自 dsh-guizang-design，134 个品牌数据来自 awesome-design-md，动效原则来自 LottieFiles/motion-design-skill，Design DNA 逆向复刻来自 zanwei/design-dna。完整来源清单和许可证见 NOTICE.md。
 
 ## License
 

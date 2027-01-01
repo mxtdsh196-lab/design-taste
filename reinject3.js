@@ -1,6 +1,6 @@
 // 重注入 chunk 数据，同时保证 __b64ToUtf8 定义不被吃掉
 const fs = require('fs');
-const B = '/sdcard/Download/Operit/dev_package/design-taste';
+const B = process.env.DT_HOME || '/sdcard/Download/Operit/dev_package/design-taste';
 const P = B + '/builder.js';
 const CH = JSON.parse(fs.readFileSync(B + '/chunks.json', 'utf8'));
 

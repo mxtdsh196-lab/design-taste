@@ -4,6 +4,40 @@
 
 ---
 
+## 2027-01-01 v7.0.0・Design DNA 逆向设计 + audit_catalog 守卫 + dark mode（全量升级）
+
+### 1) 新增 dna 组（zanwei/design-dna，MIT，2396★）
+
+- **改了什么**：新建 `src/dna/` 4 篇：`skill`（三阶段流程）、`schema`（三层 DNA JSON 全字段）、`generation`（token→CSS 映射 + 特效轻中重选型 + 降级策略）、`color-math`（sRGB→CIELAB/ΔE76/HSV，固化上游 color-math.mjs 文本）。包描述与 usage_advice 加路由；preflight/`recommend_for_task` 加「复刻/还原/风格迁移/参考图/截图/design dna/逆向」触发词；THEME_DOCS 加「复刻」主题组。
+- **为什么改**：包内全是「给定规范 → 正向生成/审计」，缺「从参考反推规格」的逆向链路；视觉特效层（Canvas/WebGL/粒子/着色器分类）此前完全空缺。
+- **怎么验**：`read_design_doc` 4 篇全读（7887/12377/8934/2775 字）；`preflight("照着这张截图复刻风格")` → `must_read=[dna/skill,dna/schema,dna/generation]`；`recommend_for_task("复刻参考图 design dna")` top3 全是 dna。
+- **冲突裁决**（写入各篇头注与 NOTICE）：ΔE76 只用于还原度评分，配色收敛与对比度仍走 OKLCH + WCAG/APCA；本环境无 sharp 测色脚本，无法实测时标注 `estimated:true`，不得声称实测；上游示例图片与 npm 运行时不进包。
+
+### 2) 新增第 15 个工具 `audit_catalog`（只读自检守卫）
+
+- **改了什么**：builder 生成 `audit_catalog()`：核对 chunk count/悬空/越界、零向量数量、15 工具导出、19 分组统计，返回 findings（error/warn）。
+- **为什么改**：此前每次升级都靠手工扫 9MB 单行产物抓索引问题（35→46→本次又抓到 8 处），没有守卫就会重复踩。
+- **怎么验**：首跑即抓到真问题（见坑在哪），修复后 `ok=true`、dangling=0、oor=0；`__NEXT` 给 audit_catalog 挂了 next_action（失败时引导修复）。
+
+### 3) `build_palette(mode="dark")` 真实现
+
+- **改了什么**：mode=dark 且 seed 是浅色底时，套用午夜墨深色 token，保留品牌强调色，按深色底重算 `--accent-on/--accent-ink/--accent-display/--accent-soft`（全部过 `__CE.FLOORS.accentInk` 门槛），返回 `dark_note` 说明。
+- **怎么验**：`build_palette(seed="#5375be",mode="dark").palette.surface.bg` = `#0e0d0c`（旧版回显 `#edeef0`）；深色 seed（midnight-ink）原样直用。
+
+### 4) 构建链与数据清理
+
+- **改了什么**：builder 移除 `vectors.json` 死读取；NOTICE 常量补 3 个新来源（与 NOTICE.md 对齐）；`reinject3.js` 支持 `DT_HOME` 环境变量（proot repo 与沙盒双跑）；`run_builder.mjs` 适配层支持 read/write 路径重映射；README 187→230/17→19/13→15 全量纠正；dev_package 补 LICENSE。
+- **怎么验**：产物 `vectors.json` 引用 0；README 计数 230/15/19 全命中；repo 与 dev_package 七个关键文件 sha 一致。
+
+### 5) 坑在哪（本轮实测抓到并修掉）
+
+- **chunk 切割两处偏移 bug**：①Python `len()` 按 Unicode 码点、JS `content.length` 按 UTF-16 码元，emoji/箭头导致 o/l 漂移（首测 8 处越界全来自这里）→ 重切脚本改用 Node；②按「行长+1」累加把每行幻影换行计入，块尾虚增 1 字符 → 改用行真实起始偏移，切完校验 `maxEnd == fileLen`（10 个文件全对齐）。零向量段（46 deai + 6 dna）已按新逻辑重切，count 2905 → 2946。
+- **适配层变量遮蔽**：`async write(p)` 里 `let path = p` 覆盖了模块级 `path` 导入，`path.dirname` 报错 → 改名 `p2`。
+- **build 产物落错目录**：适配层只重映射了 read 没重映射 write，产物写进 dev_package 而 repo 里还是旧文件 → write 也加重映射，第一次验证 `audit_catalog is not a function` 就是踩了它（验证跑到旧产物上）。
+- **零向量现况**：87 个（46 deai + 6 dna 重切后 41，以及 de-ai-ui 修复带来的增量），cos=0 不影响 BM25/read；CF 日额度仍 429，恢复后跑 `/tmp/fill_deai_vectors.mjs` 补真向量。
+
+---
+
 ## 2027-01-01 v6.4.2・第三方代码审查报告修复（6 项）
 
 ### 1) P0 APCA 未做 sRGB 分段线性化

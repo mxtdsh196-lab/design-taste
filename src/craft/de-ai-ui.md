@@ -2,7 +2,7 @@
 >
 > **与包内判据的关系（必读）**：本篇的「8px 基准栅格 / 外边距 20–24px」只适用于**卡片、表单、图表、Dashboard 组件内部**和移动端；网页大尺度版式（首屏、分区留白、容器宽度）一律以 `taste/layout-v4` 与 `taste/canon` 为准（1440 下 `.wrap` 1280@x80、144/112/88 分段留白、同底色 288px）。两者层级不同，不要拿本篇的 20–24px 去缩小网页分段留白。其余步骤（去描边、90/8/2 单主色、圆角阶梯、去 Emoji、tabular-nums、文案提纯）与包内 taste 2.6 / impeccable / hallmark 一致，可直接照做。
 >
-> 配套细则：`craft/chris/design-tokens`（间距/中性色阶/圆角/字体）、`craft/chris/icons-and-charts`（图标与图表）、`craft/chris/copy-purification`（文案黑名单与替换表）。
+> 配套细则：`deai/chris-design-tokens`（间距/中性色阶/圆角/字体）、`deai/chris-icons-and-charts`（图标与图表）、`deai/chris-copy-purification`（文案黑名单与替换表）。
 
 ---
 name: de-ai-ui

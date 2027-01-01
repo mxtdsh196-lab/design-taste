@@ -21,6 +21,7 @@
 | motion-design-skill | https://github.com/LottieFiles/motion-design-skill | 见上游 |
 | chris-skills（去 AI 味 UI 四步精修） | https://github.com/tinydesign-wq/chris-skills | MIT |
 | anthropics/skills（frontend-design、canvas-design） | https://github.com/anthropics/skills | 见上游（仓库无顶层 LICENSE，使用条款以仓库说明为准） |
+| design-dna（参考图 → DNA JSON → 复刻） | https://github.com/zanwei/design-dna | MIT |
 
 ## 数据与设计系统
 
@@ -29,6 +30,7 @@
 - 动效编排原则整理自 LottieFiles/motion-design-skill。
 - 去 AI 味四步法（间距、图标图表、字体文案、视觉降噪）与 Claude 官方 frontend-design、canvas-design 文本整理进 deai 组。
   8px 栅格/20-24px 外边距仅适用于组件内部与移动端；网页大尺度版式与留白以 taste 2.6 的 layout-v4 为唯一判据，冲突裁决写在 src/taste/canon.md。
+- Design DNA（dna 组）只吸收文本知识层（SKILL/schema/generation-guide/color-math）；上游 measure-colors.mjs/verify.mjs 依赖 Node+sharp，本环境不运行，无法实测时标注 estimated:true。
 - PDF 排版模板来自 pdfdesign 项目，许可证见 `src/pdf/_pdfdesign/LICENSE`。
 - pdf-luxe 模板来自上游项目，许可证见 `src/pdf/_pdfluxe/LICENSE`。
 

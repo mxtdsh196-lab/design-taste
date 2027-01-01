@@ -65,7 +65,7 @@
 - impeccable/craft-floor
 - impeccable/polish
 - hallmark/anti-patterns
-- taste/tells
+- taste/copy-tells
 
 ### 判据
 
@@ -103,7 +103,7 @@
 ### 目标文档
 - hallmark/layout-and-space
 - impeccable/layout
-- taste/layout
+- taste/layout-v4
 - impeccable/distill
 
 ### 判据
@@ -412,7 +412,7 @@ AI 生成痕迹明显、模板化、缺乏个性、审美趋同、通用布局�
 
 ### 目标文档
 - hallmark/slop-test
-- taste/tells
+- taste/copy-tells
 - hallmark/anti-patterns
 - impeccable/cheap-signals
 
