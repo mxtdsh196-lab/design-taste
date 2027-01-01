@@ -104,7 +104,8 @@ var __CE = (function () {
     function y(hex) {
       var p = parseHex(hex);
       if (!p) { return 0; }
-      var Y = 0.2126729 * Math.pow(p[0], 2.4) + 0.7151522 * Math.pow(p[1], 2.4) + 0.072175 * Math.pow(p[2], 2.4);
+      var lin = [toLinear(p[0]), toLinear(p[1]), toLinear(p[2])];
+      var Y = 0.2126729 * lin[0] + 0.7151522 * lin[1] + 0.072175 * lin[2];
       if (Y < 0.022) { Y += Math.pow(0.022 - Y, 1.414); }
       return Y;
     }

@@ -260,7 +260,7 @@ const ADVICE = [
   '  瑞士风：ikb 克莱因蓝 / lemon 柠檬黄 / lemon-green 柠檬绿 / safety-orange 安全橙',
   '  强调色有四种用法，合格颜色不同：--accent（色块）/ --accent-ink（小字，浅色要加深）/ --accent-display（大字）/ --accent-on（色块上的字）。只写一个 --accent 到处用是配色塌掉的头号原因。',
   '',
-  '【审计速查】反 AI 味：hallmark/anti-patterns、taste/tells ｜ 无障碍：gate/a11y-audit ｜ 原生：impeccable/audit.native',
+  '【审计速查】反 AI 味：hallmark/anti-patterns、taste/copy-tells ｜ 无障碍：gate/a11y-audit ｜ 原生：impeccable/audit.native',
   '',
   '【限制】本包只有文本知识层，上游运行时（taste 的 Chrome、impeccable 的 Rust、hallmark 的 slop-test）跑不了，不要假装能跑。来源见 NOTICE。',
 ];
@@ -539,63 +539,17 @@ const ADVICE = [
  L.push(' return null;');
  L.push('}');
  L.push('');
- // =====语义层：int8量化向量 +远程 embedding（离线生成的 vectors.json） =====
- if (VEC && VEC.b64 && VEC.dim) {
- L.push('var __VEC = ' + JSON.stringify({ dim: VEC.dim, scale: VEC.scale, ids: VEC.ids }) + ';');
- L.push('var __VEC_B64 = \'' + VEC.b64 + '\';');
- } else {
- L.push('var __VEC = null; var __VEC_B64 = \'\';');
- }
- L.push('function __embUrl() { var c = __CRED || {}; var b = c.proxyBase || "http://127.0.0.1:7871"; return b + "/client/v4/accounts/" + (c.accountId || "") + "/ai/v1/embeddings"; }');
- L.push('function __embKey() { var c = __CRED || {}; return c.apiToken || ""; }');
- L.push('function __embModel() { var c = __CRED || {}; return c.embedModel || "@cf/baai/bge-m3"; }');
- L.push('var __VECBUF = null;');
- L.push('function __vecBuf() {');
- L.push(' if (__VECBUF !== null) { return __VECBUF; }');
- L.push(' if (!__VEC || !__VEC_B64) { return null; }');
- L.push(' var C = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";');
- L.push(' var lut = {};');
- L.push(' for (var i =0; i < C.length; i++) { lut[C.charAt(i)] = i; }');
- L.push(' var n = __VEC_B64.length;');
- L.push(' var pad =0;');
- L.push(' if (__VEC_B64.charAt(n -1) === "=") { pad++; }');
- L.push(' if (__VEC_B64.charAt(n -2) === "=") { pad++; }');
- L.push(' var total = Math.floor(n /4) *3 - pad;');
- L.push(' var bytes = new Uint8Array(total);');
- L.push(' var bi =0;');
- L.push(' for (var k =0; k < n; k +=4) {');
- L.push(' var a = lut[__VEC_B64.charAt(k)] ||0;');
- L.push(' var b = lut[__VEC_B64.charAt(k +1)] ||0;');
- L.push(' var c2 = lut[__VEC_B64.charAt(k +2)] ||0;');
- L.push(' var d = lut[__VEC_B64.charAt(k +3)] ||0;');
- L.push(' var tr = (a <<18) | (b <<12) | (c2 <<6) | d;');
- L.push(' if (bi < total) { bytes[bi++] = (tr >>16) &255; }');
- L.push(' if (bi < total) { bytes[bi++] = (tr >>8) &255; }');
- L.push(' if (bi < total) { bytes[bi++] = tr &255; }');
- L.push(' }');
- L.push(' __VECBUF = bytes;');
- L.push(' return bytes;');
- L.push('}');
- L.push('function __cosAt(raw, vi, qv) {');
- L.push(' var off = vi * __VEC.dim;');
- L.push(' var s =0, na =0, nb =0;');
- L.push(' for (var i =0; i < __VEC.dim; i++) {');
- L.push(' var ub = raw[off + i];');
- L.push(' var a = (ub >127 ? ub -256 : ub) / __VEC.scale;');
- L.push(' var q = qv[i];');
- L.push(' s += a * q; na += a * a; nb += q * q;');
- L.push(' }');
- L.push(' return s / (Math.sqrt(na) * Math.sqrt(nb) +1e-9);');
- L.push('}');
- L.push('var __QCACHE = {};');
+ L.push('var __QCACHE = {};'); L.push('var __QCACHE = {};');
  L.push('async function __embedQuery(text) {');
  L.push(' await __loadCred();');
  L.push(' var ck = String(text).toLowerCase();');
  L.push(' if (__QCACHE[ck]) { return __QCACHE[ck]; }');
+ L.push(' if (!__QCACHE_ORDER) { var __QCACHE_ORDER = []; }');
+ L.push(' if (__QCACHE_ORDER.length >= 256) { var oldk = __QCACHE_ORDER.shift(); delete __QCACHE[oldk]; }');
  L.push(' try {');
  L.push(' var r = await Tools.Net.http({ url: __embUrl(), method: "POST", headers: { "Authorization": "Bearer " + __embKey(), "Content-Type": "application/json" }, body: JSON.stringify({ model: __embModel(), input: [String(text)] }) });');
  L.push(' var j = JSON.parse(r.content);');
- L.push(' if (j && j.data && j.data[0] && j.data[0].embedding) { __QCACHE[ck] = j.data[0].embedding; return j.data[0].embedding; }');
+ L.push(' if (j && j.data && j.data[0] && j.data[0].embedding) { __QCACHE[ck] = j.data[0].embedding; __QCACHE_ORDER.push(ck); return j.data[0].embedding; }');
  L.push(' } catch (e) {}');
  L.push(' return null;');
  L.push('}');
@@ -853,9 +807,9 @@ const ADVICE = [
   L.push('    "文案": ["文案","措辞","copy","wording"]');
   L.push('  };');
   L.push('  var THEME_DOCS = {');
-  L.push('    "色彩": ["taste/colour","hallmark/color","impeccable/colorize","md3/design-system-summary","md3audit/skill","applehig/color"],');
-  L.push('    "字体": ["taste/type","hallmark/typography","impeccable/typeset","md3/design-system-summary","md3audit/skill","applehig/typography"],');
-  L.push('    "布局": ["taste/layout","hallmark/layout-and-space","impeccable/layout","md3/design-system-summary","applehig/layout"],');
+  L.push('    "色彩": ["styles/guizang-tokens","hallmark/color","impeccable/colorize","md3/design-system-summary","md3audit/skill","applehig/color"],');
+  L.push('    "字体": ["taste/type-elements","hallmark/typography","impeccable/typeset","md3/design-system-summary","md3audit/skill","applehig/typography"],');
+  L.push('    "布局": ["taste/layout-v4","hallmark/layout-and-space","impeccable/layout","md3/design-system-summary","applehig/layout"],');
   L.push('    "动效": ["emil/animate","hallmark/motion","taste/motion","impeccable/animate","md3/design-system-summary","applehig/motion"],');
   L.push('    "文案": ["taste/copy","hallmark/copy","impeccable/clarify"],');
   L.push('    "PDF": ["pdf/print-basics","pdf/pdf-design-skill","pdf/pdf-luxe","pdf/chiyao-print"],');
@@ -1205,12 +1159,12 @@ const ADVICE = [
   L.push('  var scene = String(params.scene || "any");');
   L.push('  if (!task) { return { success: false, error: "task 不能为空，传用户原话" }; }');
   L.push('  var RULES = [');
-  L.push('    { kw: ["丑", "难看", "不好看", "怪", "廉价", "土", "没质感", "质感差", "不精美", "高级感"], docs: ["impeccable/cheap-signals", "taste/tells"], tools: ["recommend_for_task", "read_design_doc"] },');
-  L.push('    { kw: ["乱", "杂", "挤", "信息太多", "塞满", "臃肿", "堆"], docs: ["styles/quiet-minimal", "taste/layout"], tools: ["recommend_for_task", "read_design_doc"] },');
+  L.push('    { kw: ["丑", "难看", "不好看", "怪", "廉价", "土", "没质感", "质感差", "不精美", "高级感"], docs: ["impeccable/cheap-signals", "taste/copy-tells"], tools: ["recommend_for_task", "read_design_doc"] },');
+  L.push('    { kw: ["乱", "杂", "挤", "信息太多", "塞满", "臃肿", "堆"], docs: ["styles/quiet-minimal", "taste/layout-v4"], tools: ["recommend_for_task", "read_design_doc"] },');
   L.push('    { kw: ["刺眼", "太亮", "太白", "看不清", "对比度", "发灰", "模糊"], docs: ["styles/guizang-tokens"], tools: ["build_palette", "check_contrast", "generate_brand_theme"] },');
   L.push('    { kw: ["配色", "配个色", "配个颜色", "调色", "选色", "颜色", "主题", "色调", "品牌色", "换色", "主色", "色板"], docs: ["styles/guizang-tokens"], tools: ["build_palette", "get_theme", "generate_brand_theme", "check_contrast"] },');
   L.push('    { kw: ["像", "参考", "类似", "那种", "同款"], docs: ["styles/brand-systems"], tools: ["search_brands", "read_brand_design"] },');
-  L.push('    { kw: ["排版", "字体", "字丑", "行高", "读不下去", "中文", "字距", "字号"], docs: ["uxwriting/cjk-typography", "taste/type"], tools: ["read_design_doc"] },');
+  L.push('    { kw: ["排版", "字体", "字丑", "行高", "读不下去", "中文", "字距", "字号"], docs: ["uxwriting/cjk-typography", "taste/type-elements"], tools: ["read_design_doc"] },');
   L.push('    { kw: ["动画", "过渡", "卡顿", "生硬", "动效", "弹", "丝滑"], docs: ["emil/motion-principles", "emil/animation-performance"], tools: ["read_design_doc"] },');
   L.push('    { kw: ["pdf", "报告", "白皮书", "简历", "宣传册", "a4", "打印", "发票"], docs: ["pdf/print-basics", "pdf/pdf-design-skill"], tools: ["search_pdf_templates", "read_design_doc"] },');
   L.push('    { kw: ["原生", "android", "ios", "compose", "flutter", "app界面"], docs: ["md3/design-system-summary", "impeccable/audit.native"], tools: ["read_design_doc"] },');
@@ -1283,13 +1237,17 @@ const ADVICE = [
   L.push('  }');
   L.push('};');
   L.push('function __wrap(name, fn) {');
-  L.push('  return function (p) {');
-  L.push('    var r = fn(p);');
+  L.push('  function attach(r) {');
   L.push('    if (r && typeof r === "object" && !r.next_action && __NEXT[name]) {');
   L.push('      var nx = __NEXT[name](r);');
   L.push('      if (nx) { r.next_action = nx; }');
   L.push('    }');
   L.push('    return r;');
+  L.push('  }');
+  L.push('  return function (p) {');
+  L.push('    var r = fn(p);');
+  L.push('    if (r && typeof r.then === "function") { return r.then(attach); }');
+  L.push('    return attach(r);');
   L.push('  };');
   L.push('}');
   L.push('recommend_for_task = __wrap("recommend_for_task", recommend_for_task);');

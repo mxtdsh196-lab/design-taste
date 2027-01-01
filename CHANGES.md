@@ -4,6 +4,41 @@
 
 ---
 
+## 2027-01-01 v6.4.2・第三方代码审查报告修复（6 项）
+
+### 1) P0 APCA 未做 sRGB 分段线性化
+
+- **改了什么**：`src/js/color-engine.js` 的 `apca()` 复用同文件已有的 `toLinear()`，删掉 `Math.pow(p[i], 2.4)` 的第二份实现。
+- **为什么改**：标准 APCA 0.98G 的 Y 必须先做 sRGB 分段线性化；旧实现普遍高估 2~4 Lc，临界区会翻转判定。
+- **怎么验**：`#6e6e6e/#fff` 由误判合格 75.21 → 正确不合格 71.80（FLOORS.textBody.apca=75）；`#767676/#fff` 68.25、`#333333/#fff` 94.96 与标准一致。
+- **坑在哪**：同文件已有 `toLinear` 却另起一套 pow，典型的两份真源分歧。
+
+### 2) P0 `__wrap` 把 async 工具同步化
+
+- **改了什么**：`builder.js` 的 `__wrap()` 增加 `r && typeof r.then === "function"` 分支，异步返回 `r.then(attach)`。
+- **为什么改**：`recommend_for_task` 是 async 函数，旧 `__wrap` 在 Promise 上读 `r.recommendations` 恒为 undefined，`next_action` 永远丢失，而它是 usage_advice 推荐的第一步。
+- **怎么验**：`recommend_for_task({scene:"web",task:"配色"}).then(r=>r.next_action)` 现在返回 `{tool:"read_design_doc",params:{id:"styles/guizang-tokens"}}`；其余 5 个同步工具保持原行为。
+
+### 3) P1 硬编码死 ID（4 个）
+
+- **改了什么**：`taste/colour`→`styles/guizang-tokens`、`taste/type`→`taste/type-elements`、`taste/layout`→`taste/layout-v4`、`taste/tells`→`taste/copy-tells`；同步 `THEME_DOCS`、`RULES`、`usage_advice` 与 `meta.json`。
+- **为什么改**：这些 ID 在 `__DOCS` 中不存在，主题加权与 preflight 推荐项静默丢失。
+- **怎么验**：产物里 4 个死 ID 全清零（正则扫全部短行）；`preflight({task:"这个页面太丑了"}).must_read` 由 1 项变 2 项（含 `taste/copy-tells`）。
+
+### 4) P1 移除死代码 `__VEC` / `__VEC_B64` / `__vecBuf` / `__cosAt`
+
+- **改了什么**：从 builder 删除整段离线文档向量加载与 cosine 函数（零调用），不再注入 `vectors.json`。
+- **为什么改**：`__VEC.ids` 220 个与 `__DOCS` 226 个分歧 20 个（7 悬空 pdf/pdf-wiki-* + 13 缺失 deai/* 与新 pdf/*），而实际检索走 `__CH.chunks`（0 悬空）。留着就是第二份已分歧真源，还占约 300KB。
+- **怎么验**：产物 `__VEC` / `__vecBuf` 出现次数 0；产物 9,390,530 → 9,084,464 B（-306KB）；检索链路实测正常。
+- **坑在哪**：报告中「5 个 chunk 越界、7 篇 chars 不符」经独立实测均为 0，不成立，未作无谓修改。
+
+### 5) P2 `build_palette.mode` 与防御性修补
+
+- **改了什么**：`meta.json` 的 `mode` 参数说明标注「当前仅回显，不影响计算；深色请传深色 seed 或 mood」；`__QCACHE` 加 256 条 FIFO 上限；`gallery-tool.js` 的色板 title 属性补 `__galEsc`。
+- **怎么验**：`render_gallery` 实测 10 套主题 / 134 品牌 / 138,234 B；产物内 `__QCACHE_ORDER.length >= 256` 与 `__galEsc(swKeys` 均命中。
+
+---
+
 ## 2027-01-01 v6.4.1・来源数据修正与生效副本统一
 
 ### 1) 来源数/工具数等元数据纠正

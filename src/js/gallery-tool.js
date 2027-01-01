@@ -42,7 +42,7 @@ function __galThemeCard(t) {
   for (var i = 0; i < swKeys.length; i++) {
     if (tok[swKeys[i]]) {
       sw += '<span class="sw" style="background:' + tok[swKeys[i]] + '" title="'
-        + swKeys[i] + ' ' + tok[swKeys[i]] + '"></span>';
+        + __galEsc(swKeys[i]) + ' ' + __galEsc(tok[swKeys[i]]) + '"></span>';
     }
   }
   var checks = '';
