@@ -17,6 +17,13 @@
 - **根因**：`ExtensionStore` 的加载作用域顺序是 `[space, device]`，同一 id 先命中的生效。`space/packages/design-taste.js` 仍是 6.3.0（sha `73b779f3…`），`device/packages/design-taste.js` 是 6.4.0 但没有 space/device 的 record（未注册）→ 发布页 `getPublishablePackageSources` 走 `findPackageFile` → 读 space 的 record → 指向 6.3.0 文件。与 v6.4.0 Release 资产（sha `2322b03e…`）的 sha 不等，校验抛错。
 - **怎么验**：`list_design_docs` 运行实例返回 220 篇（6.3.0 的数），包描述里「17 个来源」也是 6.3.0 的文案，证实生效的是 6.3.0。
 - **修法**：把 6.4.1 的产物写入 `space/packages/design-taste.js`，与 Release 资产字节完全一致。
+- **Release**：v6.4.1（`505978110`，asset `980985459`，9,390,530 B，sha256 `1f454d3aa893143a3b03144b01c514e1b493416df8174221c16b3a6396126e41`），下载回 `cmp` 一致；dev_package / space / device 三处副本全部与该 sha 相同。
+
+### 3) 46 个 deai chunk 真向量补建（待额度恢复）
+
+- **现状**：`chunks.json` 2905 块，前 2859 条为真向量，末尾 46 条 `deai/*` 为零向量（cos=0，BM25 与 read_design_doc 正常，语义排序排最后）。
+- **已修**：`/tmp/gen_chunks_node.mjs` 里 `src/craft` 的 docId 前缀由 `craft/*` 改为 `deai/*`（上次 46 条越界根因）；另写 `/tmp/fill_deai_vectors.mjs` 只补末尾 46 条，复用已有 dim=1024 与 scale=412.523…，避免重复消耗前 2859 条额度。46 条文本切片已干跑校验（74–1475 字，0 异常）。
+- **阻塞**：CF 账号 `c5cfc3e6…` 每日 10,000 neurons 免费额度已耗尽（HTTP 429 / code 4006），直连与 7871 代理同样 429；另两个历史 token 均 401。额度恢复后直接跑 `/tmp/fill_deai_vectors.mjs`，再 `reinject3.js` + `/tmp/run_builder.mjs`，重建 Release 与生效副本。
 - **坑在哪**：`/sdcard/Android/data/app.operit/` 在 proot 里 `Permission denied`，不能从那里找 external files；而 `getExternalFilesDir` 不是 Android 侧那个路径。实际路径是 identity 下的 `extensions/{space,device}/packages/`。
 
 ---
