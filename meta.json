@@ -1,6 +1,6 @@
 {
   "name": "design-taste",
-  "version": "7.0.1",
+  "version": "7.0.2",
   "display_name": {
     "zh": "设计审美",
     "en": "Design Taste"
@@ -51,7 +51,7 @@
     {
       "name": "list_design_docs",
       "description": {
-        "zh": "两级目录。不传参数返回 18 个来源分组（每组篇数+场景+角色）；传 skill 返回该组全部文档。也可按 scene(native/web/pdf/email/slides/any) / role(design/audit) 过滤。不确定读哪篇时改用 preflight 或 search_design_docs。",
+        "zh": "两级目录。不传参数返回 19 个来源分组（每组篇数+场景+角色）；传 skill 返回该组全部文档。也可按 scene(native/web/pdf/email/slides/any) / role(design/audit) 过滤。不确定读哪篇时改用 preflight 或 search_design_docs。",
         "en": "List bundled design reference docs, optionally filtered by scene (native/web/any) and role (design/audit)."
       },
       "parameters": [
@@ -130,8 +130,8 @@
         {
           "name": "skill",
           "description": {
-            "zh": "来源：taste / impeccable / hallmark / md3 / webguidelines",
-            "en": "Source skill"
+            "zh": "来源分组：taste / dna / deai / impeccable / hallmark / md3 / applehig / styles / pdf / emil 等 19 组",
+            "en": "Skill group: taste / dna / deai / impeccable / hallmark / md3 / applehig / styles / pdf / emil ... (19 groups)"
           },
           "type": "string",
           "required": false
@@ -319,8 +319,8 @@
         {
           "name": "mode",
           "description": {
-            "zh": "light（默认）/ dark（当前仅回显，不影响计算；深色请传深色 seed 或 mood）",
-            "en": "light | dark (echo only; does not change output)"
+            "zh": "light（默认）/ dark；dark 会换深色底并重算文字与强调色用色（保留品牌色）",
+            "en": "light (default) | dark: switch to a dark surface and recompute text/accent roles while keeping the brand accent"
           },
           "type": "string",
           "required": false
